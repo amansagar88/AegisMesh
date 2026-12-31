@@ -564,7 +564,7 @@ export interface GlossaryEntry {
  * Single source of truth for every shortform/code shown inside Spotlight Tour modals.
  * Automatically matched against each step's text so users never have to guess codes.
  */
-const SHORTFORM_GLOSSARY: { pattern: RegExp; entry: GlossaryEntry }[] = [
+export const SHORTFORM_GLOSSARY: { pattern: RegExp; entry: GlossaryEntry }[] = [
   // Accounts
   { pattern: /\bF17\b/, entry: { code: 'F17', meaning: 'Lecturer account #17 (suspect)' } },
   { pattern: /\bF12\b/, entry: { code: 'F12', meaning: 'Normal lecturer account #12' } },

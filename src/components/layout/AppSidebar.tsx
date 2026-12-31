@@ -6,6 +6,7 @@ import {
   Activity,
   BarChart3,
   BookOpen,
+  HelpCircle,
   Home,
   Layers,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { href: '/scenarios', label: 'Scenarios', icon: Layers, count: '10' },
   { href: '/metrics', label: 'Baselines', icon: BarChart3, count: null },
   { href: '/architecture', label: 'Architecture', icon: BookOpen, count: null },
+  { href: '/help', label: 'Help', icon: HelpCircle, count: null },
 ] as const;
 
 export function BrandMark() {
