@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-import type { GuideStep } from '@/lib/scenario-guides';
+import { getStepGlossary, type GuideStep } from '@/lib/scenario-guides';
 
 interface Rect {
   top: number;
@@ -135,10 +135,11 @@ export function GuidedTourOverlay({
   const isFirst = stepIndex === 0;
   const isLast = stepIndex === steps.length - 1;
   const isMobile = viewport.w < 640;
+  const glossary = getStepGlossary(step);
 
   // Desktop: smart placement beside highlighted element, clamped to viewport.
   // Mobile (< 640px): pinned bottom card (inset-x-3 bottom-3) — never overflows horizontally!
-  const cardWidth = Math.min(296, viewport.w - 24);
+  const cardWidth = Math.min(324, viewport.w - 24);
   const gap = 14;
   let cardTop = Math.max(16, viewport.h / 2 - cardSize.h / 2);
   let cardLeft = Math.max(12, viewport.w / 2 - cardWidth / 2);
@@ -229,6 +230,19 @@ export function GuidedTourOverlay({
         <p className="mt-1 text-[12.5px] leading-[1.4] text-ink-secondary">
           {step.body}
         </p>
+
+        {glossary.length > 0 ? (
+          <dl className="mt-2.5 grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1 border-t border-border/80 bg-[#f8f8f6] px-2.5 py-2 text-[11px] leading-[1.35]">
+            {glossary.map((g) => (
+              <div key={g.code} className="contents">
+                <dt className="font-mono font-semibold text-ink whitespace-nowrap">
+                  {g.code}
+                </dt>
+                <dd className="text-ink-secondary">{g.meaning}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
 
         <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-2.5">
           <div className="flex items-center gap-1">

@@ -555,6 +555,73 @@ export const SCENARIO_GUIDES: Record<string, GuideStep[]> = {
   ],
 };
 
+export interface GlossaryEntry {
+  code: string;
+  meaning: string;
+}
+
+/**
+ * Single source of truth for every shortform/code shown inside Spotlight Tour modals.
+ * Automatically matched against each step's text so users never have to guess codes.
+ */
+const SHORTFORM_GLOSSARY: { pattern: RegExp; entry: GlossaryEntry }[] = [
+  // Accounts
+  { pattern: /\bF17\b/, entry: { code: 'F17', meaning: 'Lecturer account #17 (suspect)' } },
+  { pattern: /\bF12\b/, entry: { code: 'F12', meaning: 'Normal lecturer account #12' } },
+  { pattern: /\bF09\b/, entry: { code: 'F09', meaning: 'Lecturer account #09' } },
+  { pattern: /\bO04\b/, entry: { code: 'O04', meaning: 'Exam officer account #04' } },
+  // Devices
+  { pattern: /\bD1\b/, entry: { code: 'D1', meaning: 'Known device #1' } },
+  { pattern: /\bD2\b/, entry: { code: 'D2', meaning: 'Unseen device #2 (new login)' } },
+  { pattern: /\bD3\b/, entry: { code: 'D3', meaning: 'Known device #3' } },
+  { pattern: /\bD4\b/, entry: { code: 'D4', meaning: 'Known officer device #4' } },
+  { pattern: /\bD5\b/, entry: { code: 'D5', meaning: 'Unseen laptop #5 (new login)' } },
+  // Sessions
+  { pattern: /\bS8\b/, entry: { code: 'S8', meaning: 'Session #8 (on device D2)' } },
+  { pattern: /\bS9\b/, entry: { code: 'S9', meaning: 'Session #9 (on device D3)' } },
+  { pattern: /\bS6\b/, entry: { code: 'S6', meaning: 'Scenario #6 (two active sessions)' } },
+  // Detection rules
+  { pattern: /\bR1\b/, entry: { code: 'R1', meaning: 'Policy / denied-access violation' } },
+  { pattern: /\bR2\b/, entry: { code: 'R2', meaning: 'Sign-in from an unseen device' } },
+  { pattern: /\bR3\b/, entry: { code: 'R3', meaning: 'Too many classes (limit: 3 / 5m)' } },
+  { pattern: /\bR4\b/, entry: { code: 'R4', meaning: 'High export volume (limit: 100 MB / 5m)' } },
+  // HTTP status codes
+  { pattern: /\b200\b/, entry: { code: '200', meaning: 'HTTP OK — access still allowed' } },
+  { pattern: /\b401\b/, entry: { code: '401', meaning: 'HTTP Unauthorized — blocked' } },
+  { pattern: /\b403\b/, entry: { code: '403', meaning: 'HTTP Forbidden — op restricted only' } },
+  { pattern: /\b503\b/, entry: { code: '503', meaning: 'Service error / timeout (unknown)' } },
+  // Auth & network terms
+  { pattern: /\bJWT\b/, entry: { code: 'JWT', meaning: 'Local signed token (15m expiry)' } },
+  { pattern: /\bsid\b/i, entry: { code: 'sid', meaning: 'Session ID revocation list check' } },
+  { pattern: /\bNAT\b/, entry: { code: 'NAT', meaning: 'Shared campus IP (many users)' } },
+  { pattern: /\bIdP\b/, entry: { code: 'IdP', meaning: 'Central campus login server' } },
+  { pattern: /STU-14\.\.STU-20/, entry: { code: 'STU-14..20', meaning: '7 innocent students on same IP' } },
+  // Time / metric codes
+  { pattern: /T\+0s/, entry: { code: 'T+0s', meaning: 'Check immediately after logout' } },
+  { pattern: /T\+2s/, entry: { code: 'T+2s', meaning: 'Retry check 2 seconds later' } },
+  { pattern: /T\+5s/, entry: { code: 'T+5s', meaning: 'Retry check 5 seconds later' } },
+  { pattern: /\b50\/50\b/, entry: { code: '50/50', meaning: 'All 50 students submitting' } },
+  { pattern: /\b10\/10\b/, entry: { code: '10/10', meaning: 'All 10 other faculty working' } },
+  { pattern: /\b3\/3\b/, entry: { code: '3/3', meaning: 'All 3 apps verified blocked' } },
+  { pattern: /\b2\/3\b/, entry: { code: '2/3', meaning: '2 of 3 apps verified (1 gap)' } },
+  { pattern: /\b94s\b/, entry: { code: '94s', meaning: 'Age of cached status (>60s stale)' } },
+  { pattern: /P\/R/, entry: { code: 'P/R', meaning: 'Precision & Recall accuracy score' } },
+];
+
+export function getStepGlossary(step: GuideStep): GlossaryEntry[] {
+  const haystack = `${step.tag} ${step.title} ${step.body} ${step.nextLabel}`;
+  const seen = new Set<string>();
+  const matches: GlossaryEntry[] = [];
+  for (const item of SHORTFORM_GLOSSARY) {
+    if (seen.has(item.entry.code)) continue;
+    if (item.pattern.test(haystack)) {
+      seen.add(item.entry.code);
+      matches.push(item.entry);
+    }
+  }
+  return matches;
+}
+
 export function getGuideStepsForScenario(scenario: ScenarioFixture): GuideStep[] {
   return (
     SCENARIO_GUIDES[scenario.id] ??
