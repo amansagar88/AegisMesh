@@ -168,6 +168,29 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Guaranteed crisp 2px Prussian cobalt active tab underline across Base UI line tabs */
+[data-slot='tabs-list'][data-variant='line'] [data-slot='tabs-trigger'] {
+  position: relative;
+}
+[data-slot='tabs-list'][data-variant='line'] [data-slot='tabs-trigger']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto;
+  width: auto;
+  height: 2px;
+  background-color: var(--cobalt);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+[data-slot='tabs-list'][data-variant='line'] [data-slot='tabs-trigger'][data-active]::after,
+[data-slot='tabs-list'][data-variant='line'] [data-slot='tabs-trigger'][aria-selected='true']::after {
+  opacity: 1;
+}
+
 @keyframes threat-flow {
   from {
     stroke-dashoffset: 18;

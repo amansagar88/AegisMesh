@@ -33,14 +33,12 @@ import { EvidencePanel } from './EvidencePanel';
 import { StudentReceiptsGrid } from './StudentReceiptsGrid';
 import { ScriptPanel } from './ScriptPanel';
 import { IncidentPlaybookBar, type PlaybookStage } from './IncidentPlaybookBar';
+import { LiveThreatFeed } from './LiveThreatFeed';
+import { GuidedTourOverlay } from './GuidedTourOverlay';
 import {
-  LiveThreatFeed,
-  buildFlagshipFeed,
-} from './LiveThreatFeed';
-import {
-  FLAGSHIP_TOUR_STEPS,
-  GuidedTourOverlay,
-} from './GuidedTourOverlay';
+  buildScenarioFeed,
+  getGuideStepsForScenario,
+} from '@/lib/scenario-guides';
 import {
   SCENARIOS,
   createInitialState,
@@ -65,17 +63,17 @@ export function SimulatorClient() {
     initialScenario === 's6' && !initialBeat
   );
   const [previewEnabled, setPreviewEnabled] = useState<boolean>(
-    Boolean(initialBeat && initialBeat >= 3) || initialScenario !== 's6'
+    Boolean(initialScenario === 's6' && initialBeat && initialBeat >= 3)
   );
   const [activeTab, setActiveTab] = useState<'graph' | 'evidence' | 'students' | 'script'>(
     'graph'
   );
-  // Manual spotlight tour (never auto-advances — "next next krke chize aaye, khud na krde")
+  // Manual spotlight tour works across ALL 10 scenarios S1–S10 (never auto-advances!)
   const [tourActive, setTourActive] = useState<boolean>(
-    initialScenario === 's6' && (!initialBeat || searchParams.get('tour') === '1')
+    searchParams.get('tour') === '1' || (initialScenario === 's6' && !initialBeat)
   );
   const [tourStepIndex, setTourStepIndex] = useState<number>(
-    initialBeat ? Math.min(FLAGSHIP_TOUR_STEPS.length - 1, initialBeat) : 0
+    initialBeat ? Math.max(0, initialBeat - (initialScenario === 's6' ? 0 : 1)) : 0
   );
   const [isVerifying, setIsVerifying] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -83,11 +81,17 @@ export function SimulatorClient() {
 
   const scenario = getScenarioById(state.scenario_id);
   const isFlagship = scenario.id === 's6';
+  const guideSteps = getGuideStepsForScenario(scenario);
   const playbookStage: PlaybookStage = !isFlagship
     ? (state.current_beat as PlaybookStage)
     : calmMode
       ? 0
       : (Math.min(5, Math.max(1, state.current_beat)) as PlaybookStage);
+  const activeGuideIndex = Math.max(
+    0,
+    guideSteps.findIndex((g) => g.stage === playbookStage)
+  );
+  const activeGuideStep = guideSteps[activeGuideIndex] ?? guideSteps[0];
   const stateMeta =
     isFlagship && calmMode
       ? { tone: 'ok' as const, label: 'Normal / 50 of 50 Submitting' }
@@ -99,9 +103,14 @@ export function SimulatorClient() {
     if (paramScenario && paramScenario !== state.scenario_id) {
       const b = Number(searchParams.get('beat'));
       const hasBeat = Number.isFinite(b) && b >= 1;
+      const sc = getScenarioById(paramScenario);
+      const steps = getGuideStepsForScenario(sc);
+      const startStage = hasBeat ? b : paramScenario === 's6' ? 0 : 1;
+      const idx = Math.max(0, steps.findIndex((s) => s.stage === startStage));
       setCalmMode(paramScenario === 's6' && !hasBeat);
-      setTourActive(paramScenario === 's6' && searchParams.get('tour') === '1');
-      setTourStepIndex(0);
+      setPreviewEnabled(paramScenario === 's6' ? Boolean(hasBeat && b >= 3) : false);
+      setTourActive(searchParams.get('tour') === '1');
+      setTourStepIndex(idx);
       dispatch({
         type: 'LOAD_SCENARIO',
         scenario_id: paramScenario,
@@ -112,63 +121,53 @@ export function SimulatorClient() {
   }, [searchParams]);
 
   function handleTourStepChange(nextIndex: number) {
-    const targetStep = FLAGSHIP_TOUR_STEPS[nextIndex];
+    const targetStep = guideSteps[nextIndex];
     if (!targetStep) return;
     setActiveTab('graph');
     setTourStepIndex(nextIndex);
-    jumpToStage(targetStep.stage);
+    jumpToStage(targetStep.stage as PlaybookStage);
   }
 
   function handleToggleTour() {
-    if (!isFlagship) return;
     if (tourActive) {
       setTourActive(false);
       return;
     }
     setActiveTab('graph');
-    setTourStepIndex(playbookStage);
+    setTourStepIndex(activeGuideIndex);
     setTourActive(true);
   }
 
   function jumpToStage(stage: PlaybookStage) {
-    if (stage === 0) {
+    if (isFlagship && stage === 0) {
       setCalmMode(true);
       setPreviewEnabled(false);
       dispatch({ type: 'RESET_SCENARIO' });
       return;
     }
     setCalmMode(false);
-    setPreviewEnabled(stage >= 3);
-    dispatch({ type: 'SET_BEAT', beat: stage });
+    setPreviewEnabled(
+      isFlagship
+        ? stage >= 3
+        : (scenario.id === 's5' && stage === 2) ||
+          (scenario.id === 's9' && stage === 2)
+    );
+    dispatch({ type: 'SET_BEAT', beat: Math.max(1, stage) });
   }
 
   function handlePrimaryPlaybookAction() {
     if (activeTab !== 'graph') setActiveTab('graph');
-    if (playbookStage === 0) {
-      setCalmMode(false);
-      setPreviewEnabled(false);
-      dispatch({ type: 'SET_BEAT', beat: 1 });
-      toast.error('Threat detected: F17 exported 120 MB from unseen device D2');
-    } else if (playbookStage === 1) {
-      setPreviewEnabled(false);
-      dispatch({ type: 'SET_BEAT', beat: 2 });
-      toast.warning('F17 disabled — Exam Portal still returns 200 (S8 & S9)');
-    } else if (playbookStage === 2) {
-      setPreviewEnabled(true);
-      dispatch({ type: 'SET_BEAT', beat: 3 });
-      toast.info('Compare 6 fixes — targeted revocation keeps 50/50 safe');
-    } else if (playbookStage === 3) {
-      setPreviewEnabled(false);
-      dispatch({ type: 'SET_BEAT', beat: 4 });
-      toast.success('Contained — S8 & S9 revoked (401), 50/50 students safe');
-    } else if (playbookStage === 4) {
-      setPreviewEnabled(false);
-      dispatch({ type: 'SET_BEAT', beat: 5 });
-      toast.warning('Incident reopened — File Storage stopped replying (503)');
-    } else {
-      jumpToStage(0);
-      toast.info('Reset to calm exam day — ready to replay');
+    if (activeGuideIndex < guideSteps.length - 1) {
+      const nextIdx = activeGuideIndex + 1;
+      const nextStep = guideSteps[nextIdx];
+      setTourStepIndex(nextIdx);
+      jumpToStage(nextStep.stage as PlaybookStage);
+      return;
     }
+    // Replay from step 0
+    setTourStepIndex(0);
+    jumpToStage(guideSteps[0].stage as PlaybookStage);
+    toast.info(`Replaying ${scenario.code}`);
   }
 
   // Keyboard shortcuts: [ and ] for prev/next beat
@@ -398,8 +397,8 @@ export function SimulatorClient() {
     <AppShell topBarLeft={topBarLeft} topBarRight={topBarRight} fullBleed>
       <div className="flex min-h-0 flex-1 flex-col xl:h-[calc(100dvh-54px)] xl:overflow-hidden">
         <IncidentPlaybookBar
-          stage={playbookStage}
-          isFlagship={isFlagship}
+          steps={guideSteps}
+          activeIndex={activeGuideIndex}
           tourActive={tourActive}
           onPrimaryAction={handlePrimaryPlaybookAction}
           onToggleTour={handleToggleTour}
@@ -479,33 +478,14 @@ export function SimulatorClient() {
                 </span>
               </div>
 
-              {!isFlagship && state.status_banner ? (
-                <div
-                  className={cn(
-                    'border-b border-border px-4 py-2 text-[12px] leading-[1.4]',
-                    state.status_banner.tone === 'ok'
-                      ? 'bg-blocked-bg text-blocked-text'
-                      : state.status_banner.tone === 'bad'
-                        ? 'bg-active-bg text-active-text'
-                        : state.status_banner.tone === 'warn'
-                          ? 'bg-partial-bg text-partial-text'
-                          : 'bg-unverified-bg text-unverified-text'
-                  )}
-                >
-                  <strong>{state.status_banner.title}</strong> — {state.status_banner.detail}
-                </div>
-              ) : null}
-
               <TabsContent value="graph" className="mt-0 flex min-h-0 flex-1 flex-col">
                 <AccessGraph
                   state={state}
                   previewActionId={calmMode || !previewEnabled ? null : state.selected_action_id}
                   calmMode={calmMode}
-                  focusStage={isFlagship ? playbookStage : undefined}
+                  activeGuideStep={activeGuideStep}
                 />
-                {isFlagship ? (
-                  <LiveThreatFeed entries={buildFlagshipFeed(playbookStage)} />
-                ) : null}
+                <LiveThreatFeed entries={buildScenarioFeed(state, activeGuideStep)} />
               </TabsContent>
 
               <TabsContent value="evidence" className="mt-0 min-h-0 flex-1 overflow-auto bg-[#f8f8f6] p-4">
@@ -558,7 +538,8 @@ export function SimulatorClient() {
       </div>
 
       <GuidedTourOverlay
-        active={isFlagship && tourActive}
+        active={tourActive}
+        steps={guideSteps}
         stepIndex={tourStepIndex}
         onStepChange={handleTourStepChange}
         onClose={() => setTourActive(false)}

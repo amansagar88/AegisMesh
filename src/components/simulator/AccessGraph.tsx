@@ -21,13 +21,14 @@ import { pathStatusLabel, pathStatusTone } from '@/components/shared/StatusBadge
 import { computePredictedImpact, getScenarioById } from '@/lib/simulator';
 import { cn } from '@/lib/utils';
 import type { ContainmentActionId, PathStatus, SimulatorState } from '@/lib/types';
+import type { GuideStep } from '@/lib/scenario-guides';
 
 interface AccessGraphProps {
   state: SimulatorState;
   previewActionId: ContainmentActionId | null;
   calmMode?: boolean;
-  /** Current flagship guided stage (0..5) used for visual focus hierarchy */
-  focusStage?: number;
+  /** Active step guide (works across ALL 10 scenarios S1–S10) */
+  activeGuideStep?: GuideStep;
 }
 
 interface NodePortBox {
@@ -128,7 +129,7 @@ export function AccessGraph({
   state,
   previewActionId,
   calmMode = false,
-  focusStage,
+  activeGuideStep,
 }: AccessGraphProps) {
   const scenario = getScenarioById(state.scenario_id);
   const hasTwoSessions = state.sessions.length >= 2;
@@ -231,26 +232,10 @@ export function AccessGraph({
   const activeS2ThreatFlow =
     !calmMode && hasTwoSessions && s2Status === 'still_active' && !s2PreviewCut;
 
-  // Visual focus hierarchy: dim unrelated nodes slightly so the eye lands immediately
-  // on the exact node that needs attention at each stage (even with Tour closed).
-  const isFlagshipFocus = state.scenario_id === 's6' && typeof focusStage === 'number';
-  const focusSet: Set<string> | null = (() => {
-    if (!isFlagshipFocus) return null;
-    if (focusStage === 1) return new Set(['actor', 's1', 'portal', 'exp']);
-    if (focusStage === 2) return new Set(['email', 's1', 's2', 'portal', 'storage']);
-    if (focusStage === 3) return new Set(['s1', 's2', 'portal', 'students', 'stusess', 'sub']);
-    if (focusStage === 5) return new Set(['storage', 'actor']);
-    return null;
-  })();
-
-  const primaryFocusId: string | null = (() => {
-    if (!isFlagshipFocus) return null;
-    if (focusStage === 1) return 's1';
-    if (focusStage === 2) return 'portal';
-    if (focusStage === 3) return 's1';
-    if (focusStage === 5) return 'storage';
-    return null;
-  })();
+  // Universal visual focus hierarchy driven by active scenario guide step (S1–S10)
+  const focusSet = activeGuideStep?.focusNodes ? new Set(activeGuideStep.focusNodes) : null;
+  const primaryFocusId = activeGuideStep?.primaryFocusId ?? null;
+  const focusEdgeSet = activeGuideStep?.focusEdges ? new Set(activeGuideStep.focusEdges) : null;
 
   const focusClass = (nodeId: string) => {
     const isPrimary = primaryFocusId === nodeId;
@@ -259,13 +244,15 @@ export function AccessGraph({
       'transition-all duration-200',
       isDimmed && 'opacity-45 hover:opacity-100',
       isPrimary &&
-        (focusStage === 1
+        (activeGuideStep?.tone === 'bad'
           ? 'ring-2 ring-active-stroke/35'
-          : focusStage === 2
-            ? 'ring-2 ring-active-stroke/35'
-            : focusStage === 5
+          : activeGuideStep?.tone === 'warn'
+            ? 'ring-2 ring-partial-stroke/40'
+            : activeGuideStep?.tone === 'unk'
               ? 'ring-2 ring-unverified-stroke/45'
-              : 'ring-2 ring-cobalt/35')
+              : activeGuideStep?.tone === 'ok'
+                ? 'ring-2 ring-blocked-stroke/35'
+                : 'ring-2 ring-cobalt/35')
     );
   };
 
@@ -570,12 +557,8 @@ export function AccessGraph({
     );
 
   const edgeOpacity = (id: string) => {
-    if (!isFlagshipFocus) return 1;
-    if (focusStage === 1) return id === 'actor-s1' || id === 's1-portal' || id === 'portal-export' ? 1 : 0.2;
-    if (focusStage === 2) return id === 'actor-email' || id === 'actor-s1' || id === 'actor-s2' || id === 's1-portal' || id === 's2-portal' || id === 'actor-storage' ? 1 : 0.22;
-    if (focusStage === 3) return id === 's1-portal' || id === 's2-portal' || id === 'stu-stusess' || id === 'stusess-portal' || id === 'portal-submit' ? 1 : 0.25;
-    if (focusStage === 5) return id === 'actor-storage' ? 1 : 0.22;
-    return 1;
+    if (!focusEdgeSet) return 1;
+    return focusEdgeSet.has(id) ? 1 : 0.22;
   };
 
   const statusGlyph = (tone: 'ok' | 'bad' | 'unk' | 'warn') =>
@@ -598,7 +581,7 @@ export function AccessGraph({
           onClick={() => setSelectedId('email')}
           className={cn(
             'flex items-center justify-between gap-2 px-3 py-1.5 text-left transition-colors hover:bg-white sm:px-4',
-            focusStage === 2 && 'bg-white'
+            primaryFocusId === 'email' && 'bg-white ring-1 ring-inset ring-cobalt/40'
           )}
         >
           <span className="flex min-w-0 items-center gap-1.5 font-medium text-ink">
@@ -616,7 +599,10 @@ export function AccessGraph({
           onClick={() => setSelectedId('exam_portal')}
           className={cn(
             'flex items-center justify-between gap-2 px-3 py-1.5 text-left transition-colors hover:bg-white sm:px-4',
-            (focusStage === 1 || focusStage === 2) && 'bg-white ring-1 ring-inset ring-active-stroke/40'
+            primaryFocusId === 'portal' &&
+              (portalTone === 'warn' || portalTone === 'bad'
+                ? 'bg-white ring-1 ring-inset ring-active-stroke/40'
+                : 'bg-white ring-1 ring-inset ring-cobalt/40')
           )}
         >
           <span className="flex min-w-0 items-center gap-1.5 font-medium text-ink">
@@ -639,7 +625,7 @@ export function AccessGraph({
           onClick={() => setSelectedId('storage')}
           className={cn(
             'flex items-center justify-between gap-2 px-3 py-1.5 text-left transition-colors hover:bg-white sm:px-4',
-            focusStage === 5 && 'bg-white ring-1 ring-inset ring-unverified-stroke/50'
+            primaryFocusId === 'storage' && 'bg-white ring-1 ring-inset ring-unverified-stroke/50'
           )}
         >
           <span className="flex min-w-0 items-center gap-1.5 font-medium text-ink">
@@ -662,6 +648,7 @@ export function AccessGraph({
 
           <button
             type="button"
+            data-tour="actor-mob"
             onClick={() => setSelectedId('actor')}
             className={cn(mobileCardClass(actorTone, selectedId === 'actor'), focusClass('actor'))}
           >
@@ -905,6 +892,7 @@ export function AccessGraph({
           {/* Actor */}
           <div
             ref={setRef('actor')}
+            data-tour="actor"
             onClick={() => setSelectedId('actor')}
             role="button"
             tabIndex={0}
@@ -1015,7 +1003,7 @@ export function AccessGraph({
                       : primarySession?.http_status ?? 200}
               </span>
             </div>
-            {!calmMode && scenario.bytes_5m_mb > 100 && s1Status === 'still_active' ? (
+            {!calmMode && s1Status === 'still_active' && scenario.ground_truth === 'incident' && scenario.bytes_5m_mb > 100 ? (
               <div className="mt-1.5 flex items-center gap-1.5">
                 <div className="h-[3px] flex-1 overflow-hidden bg-[#e3e3de]">
                   <div className="h-full w-full bg-active-stroke" />
@@ -1024,9 +1012,25 @@ export function AccessGraph({
                   {scenario.bytes_5m_mb}MB
                 </span>
               </div>
+            ) : scenario.actor_role === 'officer' ? (
+              <div className="mt-1.5 flex items-center gap-1.5">
+                <div className="h-[3px] flex-1 overflow-hidden bg-[#e3e3de]">
+                  <div
+                    className="h-full bg-cobalt"
+                    style={{ width: `${Math.min(100, Math.round((scenario.bytes_5m_mb / 500) * 100))}%` }}
+                  />
+                </div>
+                <span className="font-mono text-[10px] font-medium text-cobalt tabular-nums">
+                  {scenario.bytes_5m_mb}/500
+                </span>
+              </div>
             ) : (
               <div className="mt-0.5 text-[11px] text-ink-muted">
-                {primarySession?.device_known ? 'Known device' : 'Unseen (R2)'}
+                {scenario.nat_shared
+                  ? 'NAT 192.0.2.10'
+                  : primarySession?.device_known
+                    ? 'Known device'
+                    : 'Unseen (R2)'}
               </div>
             )}
           </div>
@@ -1132,15 +1136,9 @@ export function AccessGraph({
               </span>
             </div>
             <div className="mt-0.5 text-[11px] text-ink-muted">
-              {studentsAffected
-                ? 'Offline outage'
-                : !calmMode && (s1Status === 'still_active' || (hasTwoSessions && s2Status === 'still_active'))
-                  ? state.exam_jwt_fix_enabled
-                    ? 'Local JWT · sid ready'
-                    : 'Local JWT only'
-                  : state.exam_jwt_fix_enabled
-                    ? 'sid list enforcing'
-                    : 'Local JWT only'}
+              {scenario.stale_seconds && state.apps.exam_portal.status === 'unverified'
+                ? `Stale ${scenario.stale_seconds}s (>60s)`
+                : portalSubtext}
             </div>
           </div>
 

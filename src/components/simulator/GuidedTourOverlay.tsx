@@ -5,73 +5,7 @@ import { ArrowLeft, ArrowRight, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-export interface TourStep {
-  id: string;
-  stage: 0 | 1 | 2 | 3 | 4 | 5;
-  /** CSS selector(s) in priority order; first visible element wins */
-  selectors: string[];
-  tag: string;
-  title: string;
-  body: string;
-  nextLabel: string;
-}
-
-export const FLAGSHIP_TOUR_STEPS: TourStep[] = [
-  {
-    id: 'calm',
-    stage: 0,
-    selectors: ['[data-tour="students"]', '[data-tour="students-mob"]'],
-    tag: '1 / 6 · NORMAL',
-    title: '50/50 submitting live',
-    body: 'Exam running normally across 3 apps.',
-    nextLabel: 'Next: Threat',
-  },
-  {
-    id: 'threat',
-    stage: 1,
-    selectors: ['[data-tour="s1"]', '[data-tour="s1-mob"]'],
-    tag: '2 / 6 · ALERT',
-    title: '120 MB from unseen D2',
-    body: 'R2 + R3 + R4 fired on F17.',
-    nextLabel: 'Next: Disable F17',
-  },
-  {
-    id: 'residual',
-    stage: 2,
-    selectors: ['[data-tour="portal"]', '[data-tour="portal-mob"]'],
-    tag: '3 / 6 · OPEN GAP',
-    title: 'Disabled, still 200',
-    body: 'Email 401. Exam Portal keeps S8 & S9.',
-    nextLabel: 'Next: Compare Fixes',
-  },
-  {
-    id: 'plan',
-    stage: 3,
-    selectors: ['[data-tour="containment-panel"]', '[data-tour="plan-btn"]'],
-    tag: '4 / 6 · DECIDE',
-    title: 'Smallest effective fix',
-    body: 'Revoke S8 & S9 · keep 50/50 safe.',
-    nextLabel: 'Next: Revoke',
-  },
-  {
-    id: 'contained',
-    stage: 4,
-    selectors: ['[data-tour="status-tag"]', '[data-tour="portal"]'],
-    tag: '5 / 6 · SAFE',
-    title: '3/3 verified 401',
-    body: 'F17 stopped. 50/50 receipts intact.',
-    nextLabel: 'Next: 503 Gap',
-  },
-  {
-    id: 'gap503',
-    stage: 5,
-    selectors: ['[data-tour="storage"]', '[data-tour="storage-mob"]'],
-    tag: '6 / 6 · REOPENED',
-    title: '503 ≠ blocked',
-    body: 'Timeout leaves path unverified (2/3).',
-    nextLabel: 'Done',
-  },
-];
+import type { GuideStep } from '@/lib/scenario-guides';
 
 interface Rect {
   top: number;
@@ -82,6 +16,7 @@ interface Rect {
 
 interface GuidedTourOverlayProps {
   active: boolean;
+  steps: GuideStep[];
   stepIndex: number;
   onStepChange: (index: number) => void;
   onClose: () => void;
@@ -100,12 +35,13 @@ function findVisibleTarget(selectors: string[]): HTMLElement | null {
 
 export function GuidedTourOverlay({
   active,
+  steps,
   stepIndex,
   onStepChange,
   onClose,
   onReplay,
 }: GuidedTourOverlayProps) {
-  const step = FLAGSHIP_TOUR_STEPS[stepIndex] ?? FLAGSHIP_TOUR_STEPS[0];
+  const step = steps[stepIndex] ?? steps[0];
   const [targetRect, setTargetRect] = useState<Rect | null>(null);
   const [viewport, setViewport] = useState({ w: 0, h: 0 });
   const cardRef = useRef<HTMLDivElement>(null);
@@ -180,7 +116,7 @@ export function GuidedTourOverlay({
         onClose();
       } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
         e.preventDefault();
-        if (stepIndex >= FLAGSHIP_TOUR_STEPS.length - 1) {
+        if (stepIndex >= steps.length - 1) {
           onClose();
         } else {
           onStepChange(stepIndex + 1);
@@ -192,12 +128,12 @@ export function GuidedTourOverlay({
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [active, stepIndex, onStepChange, onClose]);
+  }, [active, steps.length, stepIndex, onStepChange, onClose]);
 
-  if (!active || viewport.w === 0) return null;
+  if (!active || !step || viewport.w === 0) return null;
 
   const isFirst = stepIndex === 0;
-  const isLast = stepIndex === FLAGSHIP_TOUR_STEPS.length - 1;
+  const isLast = stepIndex === steps.length - 1;
   const isMobile = viewport.w < 640;
 
   // Desktop: smart placement beside highlighted element, clamped to viewport.
@@ -239,7 +175,7 @@ export function GuidedTourOverlay({
       className="fixed inset-0 z-50 pointer-events-none"
       role="dialog"
       aria-modal="false"
-      aria-label={`Guided walkthrough step ${stepIndex + 1} of ${FLAGSHIP_TOUR_STEPS.length}`}
+      aria-label={`Guided walkthrough step ${stepIndex + 1} of ${steps.length}`}
     >
       {/* Dimmed backdrop cutout around the focused element */}
       {targetRect ? (
@@ -269,7 +205,7 @@ export function GuidedTourOverlay({
         <div className="h-[2px] w-full bg-[#e3e3de]">
           <div
             className="h-full bg-cobalt transition-all duration-200"
-            style={{ width: `${((stepIndex + 1) / FLAGSHIP_TOUR_STEPS.length) * 100}%` }}
+            style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }}
           />
         </div>
         <div className="p-3.5">

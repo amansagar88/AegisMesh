@@ -146,13 +146,13 @@ export default function ScenariosPage() {
                     ) : null}
                     <TableCell className="text-right">
                       <Link
-                        href={`/simulator?scenario=${s.id}`}
+                        href={`/simulator?scenario=${s.id}&tour=1`}
                         className={cn(
                           buttonVariants({ variant: 'outline', size: 'sm' }),
-                          'h-7 gap-1 rounded-[5px] px-2.5 text-[11.5px]'
+                          'h-7 gap-1 rounded-[4px] px-2.5 text-[11.5px]'
                         )}
                       >
-                        Run <ArrowRight className="h-3 w-3" />
+                        Guide <ArrowRight className="h-3 w-3" />
                       </Link>
                     </TableCell>
                   </TableRow>

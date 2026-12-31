@@ -737,6 +737,83 @@ function applyActionExecution(
 
 function applyBeatTransition(state: SimulatorState, beat: number): SimulatorState {
   const scenario = getScenarioById(state.scenario_id);
+
+  if (scenario.id === 's5') {
+    if (beat >= 3) {
+      const resolved = applyActionExecution(
+        { ...state, storage_503_enabled: false, exam_jwt_fix_enabled: true },
+        'revoke_s8',
+        'IT-Admin-01',
+        true
+      );
+      return { ...resolved, current_beat: beat };
+    }
+    return { ...createInitialState('s5', beat), current_beat: beat };
+  }
+
+  if (scenario.id === 's7') {
+    if (beat === 1) {
+      return {
+        ...createInitialState('s7', 1),
+        current_beat: 1,
+        incident_state: 'verifying',
+        retry_attempts: [
+          { delay_seconds: 0, status: 'completed', target: 'exam_portal:S8', http_status: 200, outcome: 'still_active', message: 'T+0s still active (propagation lag).' },
+          { delay_seconds: 2, status: 'pending', target: 'exam_portal:S8', http_status: null, outcome: 'pending', message: 'Scheduled retry at 2s.' },
+          { delay_seconds: 5, status: 'pending', target: 'exam_portal:S8', http_status: null, outcome: 'pending', message: 'Scheduled retry at 5s.' },
+          { delay_seconds: 10, status: 'pending', target: 'exam_portal:S8', http_status: null, outcome: 'pending', message: 'Deadline 10s.' },
+        ],
+      };
+    }
+    if (beat === 2) {
+      return {
+        ...createInitialState('s7', 2),
+        current_beat: 2,
+        incident_state: 'verifying',
+        retry_attempts: [
+          { delay_seconds: 0, status: 'completed', target: 'exam_portal:S8', http_status: 200, outcome: 'still_active', message: 'T+0s still active.' },
+          { delay_seconds: 2, status: 'completed', target: 'exam_portal:S8', http_status: 200, outcome: 'still_active', message: 'T+2s still propagating — retrying.' },
+          { delay_seconds: 5, status: 'pending', target: 'exam_portal:S8', http_status: null, outcome: 'pending', message: 'Scheduled retry at 5s.' },
+          { delay_seconds: 10, status: 'pending', target: 'exam_portal:S8', http_status: null, outcome: 'pending', message: 'Deadline 10s.' },
+        ],
+      };
+    }
+    const resolved = applyActionExecution(
+      { ...state, storage_503_enabled: false, exam_jwt_fix_enabled: true },
+      'revoke_all_f17',
+      'IT-Admin-01',
+      true
+    );
+    return { ...resolved, current_beat: beat };
+  }
+
+  if (scenario.id === 's8') {
+    const base = createInitialState('s8', beat);
+    return {
+      ...base,
+      current_beat: beat,
+      retry_attempts: [
+        { delay_seconds: 0, status: 'completed', target: 'file_storage:S8', http_status: 503, outcome: 'unverified', message: '503 Service Unavailable.' },
+        { delay_seconds: 2, status: 'completed', target: 'file_storage:S8', http_status: 503, outcome: 'unverified', message: '503 Service Unavailable.' },
+        { delay_seconds: 5, status: beat >= 2 ? 'completed' : 'pending', target: 'file_storage:S8', http_status: beat >= 2 ? 503 : null, outcome: beat >= 2 ? 'unverified' : 'pending', message: '503 Service Unavailable.' },
+        { delay_seconds: 10, status: beat >= 2 ? 'completed' : 'pending', target: 'file_storage:S8', http_status: beat >= 2 ? 504 : null, outcome: beat >= 2 ? 'unverified' : 'pending', message: 'Timeout at retry deadline.' },
+      ],
+    };
+  }
+
+  if (scenario.id === 's9') {
+    if (beat >= 3) {
+      const resolved = applyActionExecution(
+        { ...state, storage_503_enabled: false, exam_jwt_fix_enabled: true },
+        'revoke_all_f17',
+        'IT-Admin-01',
+        true
+      );
+      return { ...resolved, current_beat: beat };
+    }
+    return { ...createInitialState('s9', beat), current_beat: beat };
+  }
+
   if (scenario.id !== 's6') {
     return { ...state, current_beat: beat };
   }

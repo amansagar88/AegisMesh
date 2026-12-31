@@ -3,112 +3,67 @@
 import { ArrowRight, Compass } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import type { GuideStep } from '@/lib/scenario-guides';
 
 export type PlaybookStage = 0 | 1 | 2 | 3 | 4 | 5;
 
 interface IncidentPlaybookBarProps {
-  stage: PlaybookStage;
-  isFlagship: boolean;
+  steps: GuideStep[];
+  activeIndex: number;
   tourActive: boolean;
   onPrimaryAction: () => void;
   onToggleTour: () => void;
 }
 
-const STAGE_COPY: Record<
-  PlaybookStage,
-  {
-    tone: 'calm' | 'bad' | 'warn' | 'cobalt' | 'ok' | 'unk';
-    tag: string;
-    headline: string;
-    primaryCta: string;
-  }
-> = {
-  0: {
-    tone: 'calm',
-    tag: 'NORMAL',
-    headline: 'Exam active · 50/50 submitting',
-    primaryCta: '1. Trigger Threat',
-  },
-  1: {
-    tone: 'bad',
-    tag: 'STEP 1/5 · ALERT',
-    headline: 'F17 anomaly · 120 MB from unseen D2',
-    primaryCta: '2. Disable F17',
-  },
-  2: {
-    tone: 'warn',
-    tag: 'STEP 2/5 · GAP',
-    headline: 'Email 401 · Exam Portal still 200 (S8, S9)',
-    primaryCta: '3. Compare Fixes',
-  },
-  3: {
-    tone: 'cobalt',
-    tag: 'STEP 3/5 · PLAN',
-    headline: '6 fixes ready · revoke keeps 50/50 safe',
-    primaryCta: '4. Revoke S8 + S9',
-  },
-  4: {
-    tone: 'ok',
-    tag: 'STEP 4/5 · SAFE',
-    headline: '3/3 verified 401 · 50/50 safe',
-    primaryCta: '5. Test 503 Gap',
-  },
-  5: {
-    tone: 'unk',
-    tag: 'STEP 5/5 · 503',
-    headline: 'File Storage 503 · reopened (2/3)',
-    primaryCta: 'Replay',
-  },
-};
-
 export function IncidentPlaybookBar({
-  stage,
-  isFlagship,
+  steps,
+  activeIndex,
   tourActive,
   onPrimaryAction,
   onToggleTour,
 }: IncidentPlaybookBarProps) {
-  if (!isFlagship) {
-    return null;
-  }
-
-  const copy = STAGE_COPY[stage];
+  const safeIdx = Math.min(Math.max(0, activeIndex), steps.length - 1);
+  const current = steps[safeIdx];
+  if (!current) return null;
 
   const tagColor =
-    copy.tone === 'bad'
+    current.tone === 'bad'
       ? 'text-active-text'
-      : copy.tone === 'warn'
+      : current.tone === 'warn'
         ? 'text-partial-text'
-        : copy.tone === 'cobalt'
+        : current.tone === 'cobalt'
           ? 'text-cobalt'
-          : copy.tone === 'ok'
+          : current.tone === 'ok'
             ? 'text-blocked-text'
-            : copy.tone === 'unk'
+            : current.tone === 'unk'
               ? 'text-unverified-text'
               : 'text-ink-muted';
 
   return (
     <section
-      aria-label="Guided IT incident response bar"
+      aria-label="Guided step-by-step response bar"
       className="flex shrink-0 flex-col border-b border-border bg-[#f8f8f6]"
     >
-      {/* 6-segment flat progress rail (visual step indicator, zero pill dots!) */}
-      <div className="grid h-[3px] w-full grid-cols-6 gap-[2px] bg-white">
-        {([0, 1, 2, 3, 4, 5] as const).map((idx) => (
+      {/* N-segment flat progress rail for ANY scenario (S1–S10) */}
+      <div
+        className="grid h-[3px] w-full gap-[2px] bg-white"
+        style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
+      >
+        {steps.map((s, idx) => (
           <div
-            key={idx}
+            key={s.id}
             className={cn(
               'h-full transition-colors duration-200',
-              idx < stage
+              idx < safeIdx
                 ? 'bg-blocked-stroke'
-                : idx === stage
-                  ? copy.tone === 'bad'
+                : idx === safeIdx
+                  ? current.tone === 'bad'
                     ? 'bg-active-stroke'
-                    : copy.tone === 'warn'
+                    : current.tone === 'warn'
                       ? 'bg-partial-stroke'
-                      : copy.tone === 'ok'
+                      : current.tone === 'ok'
                         ? 'bg-blocked-stroke'
-                        : copy.tone === 'unk'
+                        : current.tone === 'unk'
                           ? 'bg-unverified-stroke'
                           : 'bg-cobalt'
                   : 'bg-[#e3e3de]'
@@ -125,10 +80,10 @@ export function IncidentPlaybookBar({
               tagColor
             )}
           >
-            {copy.tag}
+            {current.tag}
           </span>
           <span className="min-w-0 text-[13px] font-medium leading-snug text-ink">
-            {copy.headline}
+            {current.headline}
           </span>
         </div>
 
@@ -153,7 +108,7 @@ export function IncidentPlaybookBar({
             onClick={onPrimaryAction}
             className="h-8 gap-1.5 rounded-[4px] bg-[#111110] px-3 text-[12px] font-medium text-white hover:bg-[#2a2a28] sm:h-7"
           >
-            <span className="whitespace-nowrap">{copy.primaryCta}</span>
+            <span className="whitespace-nowrap">{current.ctaLabel}</span>
             <ArrowRight className="h-3 w-3 shrink-0" />
           </Button>
         </div>
