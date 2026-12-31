@@ -28,7 +28,7 @@ export function MetricBar({
   return (
     <div className="flex items-center gap-3 text-[12px]">
       <span className="w-[104px] shrink-0 text-ink-secondary">{label}</span>
-      <div className="h-[8px] flex-1 overflow-hidden rounded-[2px] bg-zinc-200/80">
+      <div className="h-[8px] flex-1 overflow-hidden rounded-[6px] bg-zinc-200/80">
         <div
           className={cn('h-full transition-all duration-300', fillColor)}
           style={{ width: `${pct}%` }}

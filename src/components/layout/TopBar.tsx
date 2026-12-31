@@ -29,7 +29,7 @@ export function TopBar({ left, right }: TopBarProps) {
               <Button
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 shrink-0 rounded-[4px] lg:hidden"
+                className="h-8 w-8 shrink-0 rounded-[6px] lg:hidden"
                 aria-label="Open navigation"
               >
                 <Menu className="h-4 w-4" />

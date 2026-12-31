@@ -43,7 +43,7 @@ export function StatusTag({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 whitespace-nowrap rounded-[2px] border px-1.5 py-[2px] font-mono text-[11px] font-medium leading-[1.2] tabular-nums',
+        'inline-flex items-center gap-1 whitespace-nowrap rounded-[4px] border px-1.5 py-[2px] font-mono text-[11px] font-medium leading-[1.2] tabular-nums',
         TONE_CLASSES[tone],
         className
       )}

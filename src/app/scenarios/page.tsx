@@ -42,7 +42,7 @@ export default function ScenariosPage() {
           type="button"
           size="sm"
           onClick={() => setMatrixChecked((v) => !v)}
-          className="h-8 shrink-0 gap-1.5 rounded-[4px] bg-[#111110] px-2.5 text-[12px] font-medium text-white hover:bg-[#2a2a28] sm:px-3"
+          className="h-8 shrink-0 gap-1.5 rounded-[6px] bg-[#111110] px-2.5 text-[12px] font-medium text-white hover:bg-[#2a2a28] sm:px-3"
         >
           <PlayCircle className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">
@@ -64,13 +64,13 @@ export default function ScenariosPage() {
           </div>
           <div className="w-full overflow-x-auto sm:w-auto">
             <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
-              <TabsList className="h-8 flex-nowrap rounded-[4px] border border-[#e0e0dc] bg-[#ebebea] p-0.5">
+              <TabsList className="h-8 flex-nowrap rounded-[6px] border border-[#e0e0dc] bg-[#ebebea] p-0.5">
                 {(['All', 'Baseline', 'Detection', 'Containment', 'Failure Mode'] as const).map(
                   (cat) => (
                     <TabsTrigger
                       key={cat}
                       value={cat}
-                      className="h-7 shrink-0 rounded-[2px] px-2.5 text-[11.5px]"
+                      className="h-7 shrink-0 rounded-[6px] px-2.5 text-[11.5px]"
                     >
                       {cat}
                     </TabsTrigger>
@@ -89,7 +89,7 @@ export default function ScenariosPage() {
           </div>
         ) : null}
 
-        <div className="overflow-hidden rounded-[4px] border border-border bg-card">
+        <div className="overflow-hidden rounded-[6px] border border-border bg-card">
           <Table>
             <TableHeader>
               <TableRow className="bg-zinc-50 hover:bg-zinc-50">
@@ -149,7 +149,7 @@ export default function ScenariosPage() {
                         href={`/simulator?scenario=${s.id}&tour=1`}
                         className={cn(
                           buttonVariants({ variant: 'outline', size: 'sm' }),
-                          'h-7 gap-1 rounded-[4px] px-2.5 text-[11.5px]'
+                          'h-7 gap-1 rounded-[6px] px-2.5 text-[11.5px]'
                         )}
                       >
                         Guide <ArrowRight className="h-3 w-3" />

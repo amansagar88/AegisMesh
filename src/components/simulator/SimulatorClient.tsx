@@ -279,7 +279,7 @@ export function SimulatorClient() {
           dispatch({ type: 'LOAD_SCENARIO', scenario_id: val });
         }}
       >
-        <SelectTrigger className="h-8 w-full min-w-0 max-w-[245px] rounded-[4px] border-border bg-[#f8f8f6] text-[12px] font-medium">
+        <SelectTrigger className="h-8 w-full min-w-0 max-w-[245px] rounded-[6px] border-border bg-[#f8f8f6] text-[12px] font-medium">
           <span className="truncate text-left">
             <span className="font-mono text-ink-muted">{scenario.code}</span> · {scenario.short_title}
           </span>
@@ -298,7 +298,7 @@ export function SimulatorClient() {
   const topBarRight = (
     <>
       <div
-        className="hidden items-center gap-0.5 rounded-[4px] border border-border bg-[#f8f8f6] p-0.5 md:flex"
+        className="hidden items-center gap-0.5 rounded-[6px] border border-border bg-[#f8f8f6] p-0.5 md:flex"
         aria-label="Scenario step progression"
       >
         {scenario.beats.map((b) => {
@@ -310,7 +310,7 @@ export function SimulatorClient() {
               type="button"
               onClick={() => jumpToStage(b.number as PlaybookStage)}
               className={cn(
-                'inline-flex items-center gap-1 rounded-[2px] px-2 py-1 text-[11.5px] font-medium transition-colors tabular-nums',
+                'inline-flex items-center gap-1 rounded-[6px] px-2 py-1 text-[11.5px] font-medium transition-colors tabular-nums',
                 active
                   ? 'bg-cobalt font-semibold text-white'
                   : done
@@ -340,7 +340,7 @@ export function SimulatorClient() {
               : 'Scenario reset'
           );
         }}
-        className="h-8 w-8 shrink-0 gap-1 rounded-[4px] px-0 text-[12px] sm:w-auto sm:px-2.5"
+        className="h-8 w-8 shrink-0 gap-1 rounded-[6px] px-0 text-[12px] sm:w-auto sm:px-2.5"
         aria-label="Reset scenario"
       >
         <RotateCcw className="h-3.5 w-3.5" />
@@ -355,7 +355,7 @@ export function SimulatorClient() {
               variant="outline"
               size="sm"
               data-tour="plan-btn"
-              className="h-8 shrink-0 gap-1 rounded-[4px] px-2 text-[12px] font-medium sm:gap-1.5 sm:px-2.5 xl:hidden"
+              className="h-8 shrink-0 gap-1 rounded-[6px] px-2 text-[12px] font-medium sm:gap-1.5 sm:px-2.5 xl:hidden"
             >
               <PanelRightOpen className="h-3.5 w-3.5" />
               <span>
@@ -419,7 +419,7 @@ export function SimulatorClient() {
                 type="button"
                 onClick={() => jumpToStage(b.number as PlaybookStage)}
                 className={cn(
-                  'inline-flex shrink-0 items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums transition-colors',
+                  'inline-flex shrink-0 items-center gap-1 rounded-[6px] border px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums transition-colors',
                   active
                     ? 'border-cobalt bg-cobalt font-semibold text-white'
                     : done

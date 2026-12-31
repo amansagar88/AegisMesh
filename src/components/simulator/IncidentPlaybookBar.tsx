@@ -94,7 +94,7 @@ export function IncidentPlaybookBar({
             size="sm"
             onClick={onToggleTour}
             className={cn(
-              'h-8 gap-1.5 rounded-[4px] bg-white px-2.5 text-[12px] font-medium sm:h-7',
+              'h-8 gap-1.5 rounded-[6px] bg-white px-2.5 text-[12px] font-medium sm:h-7',
               tourActive
                 ? 'border-cobalt text-cobalt hover:bg-cobalt-soft'
                 : 'border-border text-ink-secondary hover:text-ink'
@@ -106,7 +106,7 @@ export function IncidentPlaybookBar({
           <Button
             type="button"
             onClick={onPrimaryAction}
-            className="h-8 gap-1.5 rounded-[4px] bg-[#111110] px-3 text-[12px] font-medium text-white hover:bg-[#2a2a28] sm:h-7"
+            className="h-8 gap-1.5 rounded-[6px] bg-[#111110] px-3 text-[12px] font-medium text-white hover:bg-[#2a2a28] sm:h-7"
           >
             <span className="whitespace-nowrap">{current.ctaLabel}</span>
             <ArrowRight className="h-3 w-3 shrink-0" />

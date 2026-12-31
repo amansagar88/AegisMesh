@@ -31,7 +31,7 @@ export function JsonViewer({ data, title, subtitle, className }: JsonViewerProps
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-[4px] border border-zinc-800 bg-[#18181b] text-zinc-100',
+        'overflow-hidden rounded-[6px] border border-zinc-800 bg-[#18181b] text-zinc-100',
         className
       )}
     >
@@ -46,7 +46,7 @@ export function JsonViewer({ data, title, subtitle, className }: JsonViewerProps
             variant="ghost"
             size="sm"
             onClick={handleCopy}
-            className="h-6 gap-1 rounded-[4px] px-2 font-mono text-[10px] text-zinc-300 hover:bg-zinc-800 hover:text-white"
+            className="h-6 gap-1 rounded-[6px] px-2 font-mono text-[10px] text-zinc-300 hover:bg-zinc-800 hover:text-white"
           >
             {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
             {copied ? 'Copied' : 'Copy'}

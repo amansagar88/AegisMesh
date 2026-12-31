@@ -74,7 +74,7 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
               href={item.href}
               onClick={onNavigate}
               className={cn(
-                'flex items-center gap-2.5 rounded-[4px] px-2.5 py-[7px] text-[13px] transition-colors',
+                'flex items-center gap-2.5 rounded-[6px] px-2.5 py-[7px] text-[13px] transition-colors',
                 isActive
                   ? 'bg-[#f0f3fa] font-semibold text-cobalt'
                   : 'font-medium text-ink-secondary hover:bg-[#f2f2ef] hover:text-ink'

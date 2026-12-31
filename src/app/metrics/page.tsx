@@ -44,7 +44,7 @@ export default function MetricsPage() {
       }
       topBarRight={
         <Select value={selectedId} onValueChange={(v) => v && setSelectedId(v)}>
-          <SelectTrigger className="h-8 w-[165px] rounded-[4px] border-border bg-[#f8f8f6] text-[12px] font-medium sm:w-[260px]">
+          <SelectTrigger className="h-8 w-[165px] rounded-[6px] border-border bg-[#f8f8f6] text-[12px] font-medium sm:w-[260px]">
             <span className="truncate text-left">{active.label}</span>
           </SelectTrigger>
           <SelectContent>
@@ -72,13 +72,13 @@ export default function MetricsPage() {
           </StatusTag>
         </div>
 
-        <div className="rounded-[4px] border border-partial-border bg-partial-bg px-3.5 py-2 text-[12px] text-partial-text">
+        <div className="rounded-[6px] border border-partial-border bg-partial-bg px-3.5 py-2 text-[12px] text-partial-text">
           {active.note}
         </div>
 
         {/* Visual Grouped Bar Comparison (zero walls of text) */}
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          <div className="rounded-[4px] border border-border bg-card p-4">
+          <div className="rounded-[6px] border border-border bg-card p-4">
             <div className="flex items-baseline justify-between">
               <span className="font-mono text-[11px] font-semibold uppercase text-ink-muted">A · Disable</span>
               <span className="font-mono text-[20px] font-bold tabular-nums text-active-text">
@@ -90,7 +90,7 @@ export default function MetricsPage() {
             </div>
             <p className="mt-2 text-[12px] text-ink-secondary">{active.summary_a}</p>
           </div>
-          <div className="rounded-[4px] border border-border bg-card p-4">
+          <div className="rounded-[6px] border border-border bg-card p-4">
             <div className="flex items-baseline justify-between">
               <span className="font-mono text-[11px] font-semibold uppercase text-ink-muted">B · + Logout</span>
               <span className="font-mono text-[20px] font-bold tabular-nums text-partial-text">
@@ -102,7 +102,7 @@ export default function MetricsPage() {
             </div>
             <p className="mt-2 text-[12px] text-ink-secondary">{active.summary_b}</p>
           </div>
-          <div className="rounded-[4px] border border-blocked-stroke bg-card p-4">
+          <div className="rounded-[6px] border border-blocked-stroke bg-card p-4">
             <div className="flex items-baseline justify-between">
               <span className="font-mono text-[11px] font-semibold uppercase text-blocked-text">C · AegisMesh</span>
               <span className="font-mono text-[20px] font-bold tabular-nums text-blocked-text">
@@ -117,7 +117,7 @@ export default function MetricsPage() {
         </div>
 
         {/* 7-Metric Results Sheet */}
-        <div className="overflow-hidden rounded-[4px] border border-border bg-card">
+        <div className="overflow-hidden rounded-[6px] border border-border bg-card">
           <Table>
             <TableHeader>
               <TableRow className="bg-zinc-50 hover:bg-zinc-50">
@@ -156,7 +156,7 @@ export default function MetricsPage() {
 
         {/* Charts + Detection Quality Matrix */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr]">
-          <div className="flex flex-col gap-3 rounded-[4px] border border-border bg-card p-5">
+          <div className="flex flex-col gap-3 rounded-[6px] border border-border bg-card p-5">
             <div>
               <h2 className="text-[14px] font-semibold text-ink">
                 Verified path coverage (illustrative)
@@ -193,7 +193,7 @@ export default function MetricsPage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 rounded-[4px] border border-border bg-card p-5">
+          <div className="flex flex-col gap-3 rounded-[6px] border border-border bg-card p-5">
             <div>
               <h2 className="text-[14px] font-semibold text-ink">
                 Detection quality (10 fixtures)

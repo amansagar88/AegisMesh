@@ -240,7 +240,7 @@ export function ContainmentDrawer({
           type="button"
           disabled={isVerifying}
           onClick={() => setConfirmOpen(true)}
-          className="h-9 w-full rounded-[4px] bg-[#111110] text-[12.5px] font-medium text-white hover:bg-[#2a2a28]"
+          className="h-9 w-full rounded-[6px] bg-[#111110] text-[12.5px] font-medium text-white hover:bg-[#2a2a28]"
         >
           {isVerifying ? 'Verifying retries...' : 'Approve & Execute'}
         </Button>
@@ -251,7 +251,7 @@ export function ContainmentDrawer({
             size="sm"
             onClick={onUndo}
             disabled={state.undo_stack.length === 0}
-            className="h-7 gap-1 rounded-[4px] px-1.5 text-[11.5px] text-ink-secondary"
+            className="h-7 gap-1 rounded-[6px] px-1.5 text-[11.5px] text-ink-secondary"
           >
             <Undo2 className="h-3 w-3" />
             Undo
@@ -261,7 +261,7 @@ export function ContainmentDrawer({
             variant="ghost"
             size="sm"
             onClick={onReverify}
-            className="h-7 gap-1 rounded-[4px] px-1.5 text-[11.5px] text-cobalt hover:bg-[#f0f3fa] hover:text-cobalt"
+            className="h-7 gap-1 rounded-[6px] px-1.5 text-[11.5px] text-cobalt hover:bg-[#f0f3fa] hover:text-cobalt"
           >
             <RotateCcw className="h-3 w-3" />
             Re-verify
@@ -275,7 +275,7 @@ export function ContainmentDrawer({
       </div>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <AlertDialogContent className="rounded-[6px]">
+        <AlertDialogContent className="rounded-[8px]">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-[16px]">
               <ShieldAlert className="h-4 w-4 text-cobalt" />
@@ -296,9 +296,9 @@ export function ContainmentDrawer({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-[4px]">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-[6px]">Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="rounded-[4px] bg-[#111110] text-white hover:bg-[#2a2a28]"
+              className="rounded-[6px] bg-[#111110] text-white hover:bg-[#2a2a28]"
               onClick={() => {
                 onExecuteAction(state.selected_action_id);
                 setConfirmOpen(false);

@@ -181,7 +181,7 @@ export function GuidedTourOverlay({
       {/* Dimmed backdrop cutout around the focused element */}
       {targetRect ? (
         <div
-          className="fixed rounded-[4px] border-2 border-cobalt ring-4 ring-cobalt/20 transition-all duration-150 ease-out pointer-events-none"
+          className="fixed rounded-[6px] border-2 border-cobalt ring-4 ring-cobalt/20 transition-all duration-150 ease-out pointer-events-none"
           style={{
             top: targetRect.top,
             left: targetRect.left,
@@ -199,7 +199,7 @@ export function GuidedTourOverlay({
         ref={cardRef}
         style={isMobile ? undefined : { top: cardTop, left: cardLeft, width: cardWidth }}
         className={cn(
-          'pointer-events-auto fixed overflow-hidden rounded-[4px] border border-[#111110] bg-white text-ink shadow-[0_12px_32px_rgba(17,17,16,0.22)] transition-all duration-150 ease-out',
+          'pointer-events-auto fixed overflow-hidden rounded-[8px] border border-[#111110] bg-white text-ink shadow-[0_12px_32px_rgba(17,17,16,0.22)] transition-all duration-150 ease-out',
           isMobile && 'inset-x-3 bottom-3 w-auto'
         )}
       >
@@ -218,7 +218,7 @@ export function GuidedTourOverlay({
             type="button"
             onClick={onClose}
             aria-label="Close guided tour"
-            className="grid h-6 w-6 place-items-center rounded-[2px] text-ink-muted transition-colors hover:bg-[#f2f2ef] hover:text-ink"
+            className="grid h-6 w-6 place-items-center rounded-[6px] text-ink-muted transition-colors hover:bg-[#f2f2ef] hover:text-ink"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -252,7 +252,7 @@ export function GuidedTourOverlay({
                 variant="ghost"
                 size="sm"
                 onClick={() => onStepChange(stepIndex - 1)}
-                className="h-7 gap-1 rounded-[4px] px-2 text-[11.5px] text-ink-secondary hover:bg-[#f2f2ef] hover:text-ink"
+                className="h-7 gap-1 rounded-[6px] px-2 text-[11.5px] text-ink-secondary hover:bg-[#f2f2ef] hover:text-ink"
               >
                 <ArrowLeft className="h-3 w-3" />
                 Back
@@ -263,7 +263,7 @@ export function GuidedTourOverlay({
                 variant="ghost"
                 size="sm"
                 onClick={onClose}
-                className="h-7 rounded-[4px] px-2 text-[11.5px] text-ink-muted hover:bg-[#f2f2ef] hover:text-ink"
+                className="h-7 rounded-[6px] px-2 text-[11.5px] text-ink-muted hover:bg-[#f2f2ef] hover:text-ink"
               >
                 Skip
               </Button>
@@ -274,7 +274,7 @@ export function GuidedTourOverlay({
                 variant="ghost"
                 size="sm"
                 onClick={onReplay}
-                className="h-7 gap-1 rounded-[4px] px-2 text-[11.5px] text-ink-secondary hover:bg-[#f2f2ef] hover:text-ink"
+                className="h-7 gap-1 rounded-[6px] px-2 text-[11.5px] text-ink-secondary hover:bg-[#f2f2ef] hover:text-ink"
               >
                 <RotateCcw className="h-3 w-3" />
                 Replay
@@ -292,7 +292,7 @@ export function GuidedTourOverlay({
                 onStepChange(stepIndex + 1);
               }
             }}
-            className="h-7 gap-1 rounded-[4px] bg-[#111110] px-2.5 text-[11.5px] font-medium text-white hover:bg-[#2a2a28]"
+            className="h-7 gap-1 rounded-[6px] bg-[#111110] px-2.5 text-[11.5px] font-medium text-white hover:bg-[#2a2a28]"
           >
             <span>{step.nextLabel}</span>
             {!isLast ? <ArrowRight className="h-3 w-3" /> : null}

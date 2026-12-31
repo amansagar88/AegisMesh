@@ -21,7 +21,7 @@ export function StudentReceiptsGrid({ state }: StudentReceiptsGridProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-[4px] border border-border bg-card p-4">
+      <div className="rounded-[6px] border border-border bg-card p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-[13.5px] font-semibold text-ink">
@@ -54,7 +54,7 @@ export function StudentReceiptsGrid({ state }: StudentReceiptsGridProps) {
                 render={
                   <div
                     className={cn(
-                      'cursor-default rounded-[4px] border py-2 text-center font-mono text-[11px] font-semibold tabular-nums transition-colors',
+                      'cursor-default rounded-[6px] border py-2 text-center font-mono text-[11px] font-semibold tabular-nums transition-colors',
                       stu.status === 'confirmed'
                         ? 'border-blocked-border bg-blocked-bg text-blocked-text'
                         : 'border-active-border bg-active-bg text-active-text',
@@ -82,7 +82,7 @@ export function StudentReceiptsGrid({ state }: StudentReceiptsGridProps) {
         </div>
       </div>
 
-      <div className="rounded-[4px] border border-border bg-card p-4">
+      <div className="rounded-[6px] border border-border bg-card p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-[13.5px] font-semibold text-ink">

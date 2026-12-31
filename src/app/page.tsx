@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import {
+  AlertTriangle,
   ArrowRight,
   Database,
   KeyRound,
   Mail,
   ShieldAlert,
+  ShieldCheck,
   Users,
 } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
@@ -42,7 +44,7 @@ export default function HomePage() {
           href="/simulator?scenario=s6&tour=1"
           className={cn(
             buttonVariants({ size: 'sm' }),
-            'h-8 gap-1.5 rounded-[4px] bg-[#111110] px-3 text-[12px] font-medium text-white hover:bg-[#2a2a28]'
+            'h-8 gap-1.5 rounded-[6px] bg-[#111110] px-3 text-[12px] font-medium text-white hover:bg-[#2a2a28]'
           )}
         >
           Start Guide <ArrowRight className="h-3.5 w-3.5" />
@@ -64,7 +66,7 @@ export default function HomePage() {
                 href="/simulator?scenario=s6&tour=1"
                 className={cn(
                   buttonVariants(),
-                  'h-10 gap-2 rounded-[4px] bg-[#111110] px-5 text-[13px] font-medium text-white hover:bg-[#2a2a28]'
+                  'h-10 gap-2 rounded-[6px] bg-[#111110] px-5 text-[13px] font-medium text-white hover:bg-[#2a2a28]'
                 )}
               >
                 Start Guided Tour <ArrowRight className="h-4 w-4" />
@@ -73,7 +75,7 @@ export default function HomePage() {
                 href="/scenarios"
                 className={cn(
                   buttonVariants({ variant: 'outline' }),
-                  'h-10 rounded-[4px] bg-card px-4 text-[13px] font-medium'
+                  'h-10 rounded-[6px] bg-card px-4 text-[13px] font-medium'
                 )}
               >
                 10 Scenarios
@@ -82,7 +84,7 @@ export default function HomePage() {
           </div>
 
           {/* Crisp Inline Hero Access-Flow Schematic SVG */}
-          <div className="overflow-hidden rounded-[4px] border border-border bg-white p-3 sm:p-4">
+          <div className="overflow-hidden rounded-[8px] border border-border bg-white p-3 sm:p-4">
             <svg
               viewBox="0 0 460 228"
               className="h-auto w-full"
@@ -112,37 +114,79 @@ export default function HomePage() {
               <path d="M 148 198 L 320 198" fill="none" stroke="#0e7a51" strokeWidth="1.8" markerEnd="url(#h-ok)" />
 
               {/* Actor Node */}
-              <rect x="12" y="56" width="106" height="52" rx="4" fill="#ffffff" stroke="#c4281d" strokeWidth="1.3" />
+              <rect x="12" y="56" width="106" height="52" rx="6" fill="#ffffff" stroke="#c4281d" strokeWidth="1.3" />
               <text x="24" y="79" fontSize="12" fontWeight="600" fill="#111110" fontFamily="var(--font-ibm-plex-sans)">Faculty F17</text>
               <text x="24" y="96" fontSize="10.5" fontWeight="600" fill="#a31c13" fontFamily="var(--font-ibm-plex-mono)">DISABLED</text>
 
               {/* Email */}
-              <rect x="214" y="14" width="144" height="40" rx="4" fill="#ffffff" stroke="#b9c9c2" strokeWidth="1.2" />
+              <rect x="214" y="14" width="144" height="40" rx="6" fill="#ffffff" stroke="#b9c9c2" strokeWidth="1.2" />
               <text x="226" y="38" fontSize="12" fontWeight="600" fill="#111110" fontFamily="var(--font-ibm-plex-sans)">Email</text>
               <text x="346" y="38" fontSize="11" fontWeight="600" fill="#0a5c3d" textAnchor="end" fontFamily="var(--font-ibm-plex-mono)">401</text>
 
               {/* Exam Portal */}
-              <rect x="214" y="62" width="144" height="40" rx="4" fill="#faf4f3" stroke="#c4281d" strokeWidth="1.5" />
+              <rect x="214" y="62" width="144" height="40" rx="6" fill="#faf4f3" stroke="#c4281d" strokeWidth="1.5" />
               <text x="226" y="86" fontSize="12" fontWeight="600" fill="#111110" fontFamily="var(--font-ibm-plex-sans)">Exam Portal</text>
               <text x="346" y="86" fontSize="11" fontWeight="600" fill="#a31c13" textAnchor="end" fontFamily="var(--font-ibm-plex-mono)">200</text>
 
               {/* Gap badge */}
-              <rect x="390" y="68" width="58" height="28" rx="3" fill="#c4281d" />
+              <rect x="390" y="68" width="58" height="28" rx="4" fill="#c4281d" />
               <text x="419" y="86" fontSize="10.5" fontWeight="600" fill="#ffffff" textAnchor="middle" fontFamily="var(--font-ibm-plex-mono)">GAP</text>
 
               {/* File Storage */}
-              <rect x="214" y="110" width="144" height="40" rx="4" fill="#f8f8f6" stroke="#636b78" strokeWidth="1.2" strokeDasharray="4 3" />
+              <rect x="214" y="110" width="144" height="40" rx="6" fill="#f8f8f6" stroke="#636b78" strokeWidth="1.2" strokeDasharray="4 3" />
               <text x="226" y="134" fontSize="12" fontWeight="600" fill="#111110" fontFamily="var(--font-ibm-plex-sans)">Storage</text>
               <text x="346" y="134" fontSize="11" fontWeight="600" fill="#3d434f" textAnchor="end" fontFamily="var(--font-ibm-plex-mono)">503</text>
 
               {/* Students Isolated */}
-              <rect x="12" y="180" width="136" height="36" rx="4" fill="#ffffff" stroke="#b9c9c2" strokeWidth="1.2" />
+              <rect x="12" y="180" width="136" height="36" rx="6" fill="#ffffff" stroke="#b9c9c2" strokeWidth="1.2" />
               <text x="24" y="202" fontSize="12" fontWeight="600" fill="#111110" fontFamily="var(--font-ibm-plex-sans)">50 Students</text>
               <text x="136" y="202" fontSize="11" fontWeight="600" fill="#0a5c3d" textAnchor="end" fontFamily="var(--font-ibm-plex-mono)">50/50</text>
 
-              <rect x="322" y="180" width="126" height="36" rx="4" fill="#f3f8f6" stroke="#0e7a51" strokeWidth="1.2" />
+              <rect x="322" y="180" width="126" height="36" rx="6" fill="#f3f8f6" stroke="#0e7a51" strokeWidth="1.2" />
               <text x="385" y="202" fontSize="11.5" fontWeight="600" fill="#0a5c3d" textAnchor="middle" fontFamily="var(--font-ibm-plex-mono)">SUBMIT SAFE</text>
             </svg>
+          </div>
+        </section>
+
+        {/* Problem / Solution — ultra-concise 2-column hairline strip */}
+        <section
+          aria-label="Problem and solution"
+          className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-[8px] border border-border bg-white md:grid-cols-2 md:divide-x md:divide-y-0"
+        >
+          <div className="p-4 sm:p-5">
+            <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-active-text">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+              Problem
+            </div>
+            <h2 className="mt-1.5 text-[15px] font-semibold tracking-[-0.015em] text-ink">
+              Disabling an account doesn&apos;t stop every session.
+            </h2>
+            <ul className="mt-2 space-y-1.5 text-[12.5px] leading-[1.45] text-ink-secondary">
+              <li>
+                • <strong className="font-medium text-ink">Exam Portal (200):</strong> local JWT tokens keep old sessions open after disablement.
+              </li>
+              <li>
+                • <strong className="font-medium text-ink">File Storage (503):</strong> timeouts hide access without proving revocation.
+              </li>
+            </ul>
+          </div>
+
+          <div className="p-4 sm:p-5">
+            <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-blocked-text">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+              Solution
+            </div>
+            <h2 className="mt-1.5 text-[15px] font-semibold tracking-[-0.015em] text-ink">
+              AegisMesh maps, targets, and verifies every app.
+            </h2>
+            <ul className="mt-2 space-y-1.5 text-[12.5px] leading-[1.45] text-ink-secondary">
+              <li>
+                • <strong className="font-medium text-ink">Smallest fix:</strong> correlates <span className="font-mono text-[11.5px]">R1</span> or <span className="font-mono text-[11.5px]">R2+R3+R4</span>, revokes only bad sessions.
+              </li>
+              <li>
+                • <strong className="font-medium text-ink">Live proof:</strong> retries at <span className="font-mono text-[11.5px]">0/2/5/10s</span> while keeping <strong className="font-medium text-blocked-text">50/50</strong> students online.
+              </li>
+            </ul>
           </div>
         </section>
 
@@ -164,7 +208,7 @@ export default function HomePage() {
               <Link
                 key={s.beat}
                 href={`/simulator?scenario=s6&beat=${s.beat}&tour=1`}
-                className="group overflow-hidden rounded-[4px] border border-border bg-white transition-colors hover:border-cobalt"
+                className="group overflow-hidden rounded-[6px] border border-border bg-white transition-colors hover:border-cobalt"
               >
                 <div className={cn('h-[3px] w-full', STEP_BAR[s.tone])} />
                 <div className="flex items-baseline justify-between gap-2 px-3 py-2.5">
@@ -181,7 +225,7 @@ export default function HomePage() {
         </section>
 
         {/* Visual R1–R4 Detection Formula + Threshold Bars */}
-        <section className="rounded-[4px] border border-border bg-white p-4 sm:p-5">
+        <section className="rounded-[8px] border border-border bg-white p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <span className="flex items-center gap-1.5 text-[14px] font-semibold text-ink">
               <ShieldAlert className="h-4 w-4 text-active-stroke" strokeWidth={1.8} />
@@ -193,23 +237,23 @@ export default function HomePage() {
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2 font-mono text-[12px]">
-            <span className="rounded-[2px] border border-active-border bg-active-bg px-2.5 py-1 font-semibold text-active-text">
+            <span className="rounded-[6px] border border-active-border bg-active-bg px-2.5 py-1 font-semibold text-active-text">
               R1 Policy
             </span>
             <span className="text-ink-muted">OR</span>
-            <span className="rounded-[2px] border border-cobalt-border bg-cobalt-soft px-2.5 py-1 font-semibold text-cobalt">
+            <span className="rounded-[6px] border border-cobalt-border bg-cobalt-soft px-2.5 py-1 font-semibold text-cobalt">
               R2 Unseen Device
             </span>
             <span className="text-ink-muted">+</span>
-            <span className="rounded-[2px] border border-cobalt-border bg-cobalt-soft px-2.5 py-1 font-semibold text-cobalt">
+            <span className="rounded-[6px] border border-cobalt-border bg-cobalt-soft px-2.5 py-1 font-semibold text-cobalt">
               R3 Classes
             </span>
             <span className="text-ink-muted">+</span>
-            <span className="rounded-[2px] border border-cobalt-border bg-cobalt-soft px-2.5 py-1 font-semibold text-cobalt">
+            <span className="rounded-[6px] border border-cobalt-border bg-cobalt-soft px-2.5 py-1 font-semibold text-cobalt">
               R4 Volume
             </span>
             <ArrowRight className="mx-1 h-3.5 w-3.5 text-ink-muted" />
-            <span className="rounded-[2px] bg-[#111110] px-2.5 py-1 font-semibold text-white">
+            <span className="rounded-[6px] bg-[#111110] px-2.5 py-1 font-semibold text-white">
               HIGH RISK
             </span>
           </div>
@@ -240,22 +284,22 @@ export default function HomePage() {
 
         {/* Compact Icon Legend Strip */}
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="flex items-center gap-2 rounded-[4px] border border-border bg-white px-3 py-2 text-[12px]">
+          <div className="flex items-center gap-2 rounded-[6px] border border-border bg-white px-3 py-2 text-[12px]">
             <Mail className="h-3.5 w-3.5 shrink-0 text-blocked-stroke" />
             <span className="font-medium text-ink">Email</span>
             <span className="ml-auto font-mono text-[11px] text-blocked-text">401</span>
           </div>
-          <div className="flex items-center gap-2 rounded-[4px] border border-border bg-white px-3 py-2 text-[12px]">
+          <div className="flex items-center gap-2 rounded-[6px] border border-border bg-white px-3 py-2 text-[12px]">
             <KeyRound className="h-3.5 w-3.5 shrink-0 text-active-stroke" />
             <span className="font-medium text-ink">Exam</span>
             <span className="ml-auto font-mono text-[11px] text-active-text">JWT</span>
           </div>
-          <div className="flex items-center gap-2 rounded-[4px] border border-border bg-white px-3 py-2 text-[12px]">
+          <div className="flex items-center gap-2 rounded-[6px] border border-border bg-white px-3 py-2 text-[12px]">
             <Database className="h-3.5 w-3.5 shrink-0 text-unverified-stroke" />
             <span className="font-medium text-ink">Storage</span>
             <span className="ml-auto font-mono text-[11px] text-unverified-text">503</span>
           </div>
-          <div className="flex items-center gap-2 rounded-[4px] border border-border bg-white px-3 py-2 text-[12px]">
+          <div className="flex items-center gap-2 rounded-[6px] border border-border bg-white px-3 py-2 text-[12px]">
             <Users className="h-3.5 w-3.5 shrink-0 text-blocked-stroke" />
             <span className="font-medium text-ink">Students</span>
             <span className="ml-auto font-mono text-[11px] text-blocked-text">50/50</span>

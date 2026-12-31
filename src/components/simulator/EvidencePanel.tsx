@@ -37,14 +37,14 @@ export function EvidencePanel({ state }: EvidencePanelProps) {
       <Tabs defaultValue="audit" className="flex flex-col gap-3">
         <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
           <div className="w-full overflow-x-auto sm:w-auto">
-            <TabsList className="h-8 flex-nowrap rounded-[4px] border border-border bg-[#ebebea] p-0.5">
-              <TabsTrigger value="audit" className="h-7 shrink-0 rounded-[2px] px-3 text-[12px]">
+            <TabsList className="h-8 flex-nowrap rounded-[6px] border border-border bg-[#ebebea] p-0.5">
+              <TabsTrigger value="audit" className="h-7 shrink-0 rounded-[6px] px-3 text-[12px]">
                 Audit Events (JSON v1.0)
               </TabsTrigger>
-              <TabsTrigger value="probes" className="h-7 shrink-0 rounded-[2px] px-3 text-[12px]">
+              <TabsTrigger value="probes" className="h-7 shrink-0 rounded-[6px] px-3 text-[12px]">
                 Probe Receipts ({state.probe_receipts.length})
               </TabsTrigger>
-              <TabsTrigger value="wire" className="h-7 shrink-0 rounded-[2px] px-3 text-[12px]">
+              <TabsTrigger value="wire" className="h-7 shrink-0 rounded-[6px] px-3 text-[12px]">
                 API Wire Log ({state.api_wire_log.length})
               </TabsTrigger>
             </TabsList>
@@ -55,7 +55,7 @@ export function EvidencePanel({ state }: EvidencePanelProps) {
         </div>
 
         <TabsContent value="audit" className="mt-0 flex flex-col gap-3">
-          <div className="overflow-hidden rounded-[4px] border border-border bg-card">
+          <div className="overflow-hidden rounded-[6px] border border-border bg-card">
             <Table>
               <TableHeader>
                 <TableRow className="bg-zinc-50 hover:bg-zinc-50">
@@ -128,7 +128,7 @@ export function EvidencePanel({ state }: EvidencePanelProps) {
             <span className="font-mono">session_ref</span>, timestamp, HTTP status, and denial
             reason.
           </div>
-          <div className="overflow-hidden rounded-[4px] border border-border bg-card">
+          <div className="overflow-hidden rounded-[6px] border border-border bg-card">
             <Table>
               <TableHeader>
                 <TableRow className="bg-zinc-50 hover:bg-zinc-50">
@@ -169,7 +169,7 @@ export function EvidencePanel({ state }: EvidencePanelProps) {
         </TabsContent>
 
         <TabsContent value="wire" className="mt-0 flex flex-col gap-3">
-          <div className="overflow-hidden rounded-[4px] border border-border bg-card">
+          <div className="overflow-hidden rounded-[6px] border border-border bg-card">
             <Table>
               <TableHeader>
                 <TableRow className="bg-zinc-50 hover:bg-zinc-50">

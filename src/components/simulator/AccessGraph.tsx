@@ -112,7 +112,7 @@ function nodeClass(tone: 'ok' | 'bad' | 'unk' | 'warn', selected: boolean) {
           ? 'border-[#c78d4a] bg-white hover:border-partial-stroke'
           : 'border-dashed border-unverified-stroke bg-[#f8f8f6] hover:border-ink';
   return cn(
-    'absolute cursor-pointer rounded-[4px] border px-3 py-2.5 text-left transition-colors',
+    'absolute cursor-pointer rounded-[6px] border px-3 py-2.5 text-left transition-colors',
     base,
     selected && 'border-cobalt ring-1 ring-cobalt'
   );
@@ -545,7 +545,7 @@ export function AccessGraph({
 
   const mobileCardClass = (tone: 'ok' | 'bad' | 'unk' | 'warn', selected: boolean) =>
     cn(
-      'w-full cursor-pointer rounded-[4px] border px-3 py-2 text-left transition-colors',
+      'w-full cursor-pointer rounded-[6px] border px-3 py-2 text-left transition-colors',
       tone === 'ok'
         ? 'border-[#b9c9c2] bg-white'
         : tone === 'bad'

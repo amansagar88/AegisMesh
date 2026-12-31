@@ -85,7 +85,7 @@ export default function ArchitecturePage() {
             <div className="grid grid-cols-1 items-stretch gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] sm:items-center">
               {archData.layers.map((layer, idx) => (
                 <div key={layer.step} className="contents">
-                  <div className="rounded-[4px] border border-border bg-white p-3">
+                  <div className="rounded-[6px] border border-border bg-white p-3">
                     <div className="font-mono text-[11px] font-semibold text-cobalt">
                       {layer.step}
                     </div>
@@ -100,7 +100,7 @@ export default function ArchitecturePage() {
               ))}
             </div>
 
-            <div className="divide-y divide-border overflow-hidden rounded-[4px] border border-border bg-card">
+            <div className="divide-y divide-border overflow-hidden rounded-[6px] border border-border bg-card">
               {archData.layers.map((layer) => (
                 <div
                   key={layer.step}
@@ -124,7 +124,7 @@ export default function ArchitecturePage() {
                 {archData.sqlite_tables.map((t) => (
                   <div
                     key={t.name}
-                    className="rounded-[4px] border border-border bg-card px-3 py-2 text-[11.5px]"
+                    className="rounded-[6px] border border-border bg-card px-3 py-2 text-[11.5px]"
                   >
                     <div className="font-mono font-semibold text-ink">{t.name}</div>
                     <div className="mt-0.5 font-mono text-[11px] text-ink-muted">
@@ -143,7 +143,7 @@ export default function ArchitecturePage() {
                 {archData.team_plan.map((m) => (
                   <div
                     key={m.owner}
-                    className="rounded-[4px] border border-border bg-card p-3 text-[12px]"
+                    className="rounded-[6px] border border-border bg-card p-3 text-[12px]"
                   >
                     <div className="font-mono text-[11px] font-semibold uppercase text-cobalt">
                       {m.owner}
@@ -157,7 +157,7 @@ export default function ArchitecturePage() {
                 {archData.judging_weights.map((w) => (
                   <span
                     key={w.label}
-                    className="inline-flex items-center gap-1.5 rounded-[2px] border border-border bg-white px-2.5 py-1 text-[11.5px]"
+                    className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-white px-2.5 py-1 text-[11.5px]"
                   >
                     <span className="font-mono font-semibold text-cobalt tabular-nums">{w.pct}%</span>
                     <span className="text-ink-secondary">{w.label}</span>
@@ -168,7 +168,7 @@ export default function ArchitecturePage() {
           </TabsContent>
 
           <TabsContent value="api" className="mt-0">
-            <Accordion className="overflow-hidden rounded-[4px] border border-border bg-card">
+            <Accordion className="overflow-hidden rounded-[6px] border border-border bg-card">
               {archData.api_endpoints.map((ep) => (
                 <AccordionItem key={ep.path} value={ep.path} className="border-b border-border last:border-b-0">
                   <AccordionTrigger className="px-4 py-3 text-left hover:no-underline">
@@ -203,19 +203,19 @@ export default function ArchitecturePage() {
                   value={qaQuery}
                   onChange={(e) => setQaQuery(e.target.value)}
                   placeholder="Filter Q&A..."
-                  className="h-8 w-full rounded-[4px] bg-card pl-8 text-[12px]"
+                  className="h-8 w-full rounded-[6px] bg-card pl-8 text-[12px]"
                 />
               </div>
               <div className="overflow-x-auto">
                 <Tabs value={qaFilter} onValueChange={(v) => setQaFilter(v as typeof qaFilter)}>
-                  <TabsList className="h-8 flex-nowrap rounded-[4px] border border-[#e0e0dc] bg-[#ebebea] p-0.5">
-                    <TabsTrigger value="all" className="h-7 shrink-0 rounded-[2px] px-2.5 text-[11.5px]">
+                  <TabsList className="h-8 flex-nowrap rounded-[6px] border border-[#e0e0dc] bg-[#ebebea] p-0.5">
+                    <TabsTrigger value="all" className="h-7 shrink-0 rounded-[6px] px-2.5 text-[11.5px]">
                       All (12)
                     </TabsTrigger>
-                    <TabsTrigger value="core" className="h-7 shrink-0 rounded-[2px] px-2.5 text-[11.5px]">
+                    <TabsTrigger value="core" className="h-7 shrink-0 rounded-[6px] px-2.5 text-[11.5px]">
                       Core (6)
                     </TabsTrigger>
-                    <TabsTrigger value="hard" className="h-7 shrink-0 rounded-[2px] px-2.5 text-[11.5px]">
+                    <TabsTrigger value="hard" className="h-7 shrink-0 rounded-[6px] px-2.5 text-[11.5px]">
                       Hard (6)
                     </TabsTrigger>
                   </TabsList>
@@ -225,7 +225,7 @@ export default function ArchitecturePage() {
 
             <Accordion
               multiple
-              className="overflow-hidden rounded-[4px] border border-border bg-card"
+              className="overflow-hidden rounded-[6px] border border-border bg-card"
             >
               {filteredQa.map((item) => (
                 <AccordionItem key={item.id} value={item.id} className="border-b border-border last:border-b-0">
@@ -245,7 +245,7 @@ export default function ArchitecturePage() {
               {sourcesData.map((src) => (
                 <div
                   key={src.num}
-                  className="flex items-start justify-between gap-3 rounded-[4px] border border-border bg-card px-3.5 py-2.5 text-[12px]"
+                  className="flex items-start justify-between gap-3 rounded-[6px] border border-border bg-card px-3.5 py-2.5 text-[12px]"
                 >
                   <div className="min-w-0">
                     <div className="font-medium text-ink">

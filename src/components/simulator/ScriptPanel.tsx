@@ -19,7 +19,7 @@ export function ScriptPanel({ state, onSelectBeat }: ScriptPanelProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-border bg-card px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-border bg-card px-4 py-2.5">
         <div>
           <h3 className="text-[13.5px] font-semibold text-ink">
             {scenario.id === 's6'
@@ -37,7 +37,7 @@ export function ScriptPanel({ state, onSelectBeat }: ScriptPanelProps) {
             size="sm"
             disabled={!canPrev}
             onClick={() => canPrev && onSelectBeat(state.current_beat - 1)}
-            className="h-7 gap-1 rounded-[4px] px-2.5 text-[12px]"
+            className="h-7 gap-1 rounded-[6px] px-2.5 text-[12px]"
           >
             <ArrowLeft className="h-3 w-3" />
             Back
@@ -47,7 +47,7 @@ export function ScriptPanel({ state, onSelectBeat }: ScriptPanelProps) {
             size="sm"
             disabled={!canNext}
             onClick={() => canNext && onSelectBeat(state.current_beat + 1)}
-            className="h-7 gap-1 rounded-[4px] bg-[#111110] px-2.5 text-[12px] text-white hover:bg-[#2a2a28]"
+            className="h-7 gap-1 rounded-[6px] bg-[#111110] px-2.5 text-[12px] text-white hover:bg-[#2a2a28]"
           >
             Next
             <ArrowRight className="h-3 w-3" />
@@ -57,7 +57,7 @@ export function ScriptPanel({ state, onSelectBeat }: ScriptPanelProps) {
               href="/simulator?scenario=s8"
               className={cn(
                 buttonVariants({ variant: 'ghost', size: 'sm' }),
-                'ml-1 h-7 gap-1 rounded-[4px] text-[12px] text-cobalt hover:bg-cobalt-soft hover:text-cobalt'
+                'ml-1 h-7 gap-1 rounded-[6px] text-[12px] text-cobalt hover:bg-cobalt-soft hover:text-cobalt'
               )}
             >
               S8 <ArrowRight className="h-3 w-3" />
@@ -66,7 +66,7 @@ export function ScriptPanel({ state, onSelectBeat }: ScriptPanelProps) {
         </div>
       </div>
 
-      <div className="divide-y divide-border overflow-hidden rounded-[4px] border border-border bg-card">
+      <div className="divide-y divide-border overflow-hidden rounded-[6px] border border-border bg-card">
         {scenario.beats.map((beat) => {
           const active = state.current_beat === beat.number;
           return (
