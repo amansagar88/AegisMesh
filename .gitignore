@@ -42,3 +42,7 @@ next-env.d.ts
 
 # local brainstorming session scratch files & tokens
 .superpowers/
+
+# local agent notes & planning docs (kept locally, excluded from git)
+AGENTS.md
+docs/superpowers/
