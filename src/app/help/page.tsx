@@ -23,6 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SHORTFORM_GLOSSARY } from '@/lib/scenario-guides';
 import { SCENARIOS } from '@/lib/simulator';
 import { cn } from '@/lib/utils';
+import { TeamLogo } from '@/components/shared/TeamLogo';
 
 const HOW_TO_STEPS = [
   {
@@ -324,8 +325,19 @@ export default function HelpPage() {
           </TabsContent>
         </Tabs>
 
-        <footer className="border-t border-border pt-4 font-mono text-[11px] text-ink-muted">
-          AegisMesh · Dunesday 2026 · Track 1 · Round 1 Simulation Prototype
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <div className="flex items-center gap-2.5">
+            <TeamLogo size="md" />
+            <div className="leading-tight">
+              <div className="text-[12.5px] font-semibold text-ink">Team Encifers</div>
+              <div className="font-mono text-[11px] text-ink-muted">
+                AegisMesh · Dunesday 2026 · Track 1
+              </div>
+            </div>
+          </div>
+          <span className="font-mono text-[11px] text-ink-muted">
+            Round 1 Simulation Prototype
+          </span>
         </footer>
       </div>
     </AppShell>

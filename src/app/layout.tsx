@@ -17,9 +17,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AegisMesh — Round 1 Simulation Prototype",
+  title: "AegisMesh by Team Encifers — Round 1 Simulation Prototype",
   description:
-    "Identity-aware intrusion detection and verified threat containment using dynamic access graphs. Dunesday 2026 · Track 1 simulation prototype.",
+    "Identity-aware intrusion detection and verified threat containment using dynamic access graphs. Built by Team Encifers for Dunesday 2026 · Track 1.",
 };
 
 export default function RootLayout({

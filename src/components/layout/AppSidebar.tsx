@@ -11,6 +11,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { TeamLogo } from '@/components/shared/TeamLogo';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Overview', icon: Home, count: null },
@@ -94,11 +95,17 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
         })}
       </nav>
 
-      <div className="mt-auto border-t border-border pt-3 text-[11.5px] leading-[1.45] text-ink-muted">
-        <div className="font-semibold text-ink">Simulation mode</div>
-        Round 1 JSON prototype (<span className="font-mono">v1.0</span>). No real
-        credentials.
-        <div className="mt-2 font-mono text-[11px]">Dunesday 2026 · T1</div>
+      <div className="mt-auto space-y-3 border-t border-border pt-3 text-[11.5px] leading-[1.45] text-ink-muted">
+        <div className="flex items-center gap-2">
+          <TeamLogo size="sm" />
+          <div className="min-w-0 leading-tight">
+            <div className="truncate text-[12px] font-semibold text-ink">Encifers</div>
+            <div className="font-mono text-[10.5px] text-ink-muted">Dunesday 2026 · T1</div>
+          </div>
+        </div>
+        <div className="border-t border-border/70 pt-2.5 text-[11px] leading-[1.4] text-ink-muted">
+          <span className="font-semibold text-ink">Simulation mode</span> · Round 1 JSON (<span className="font-mono">v1.0</span>). No real credentials.
+        </div>
       </div>
     </div>
   );

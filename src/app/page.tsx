@@ -12,6 +12,7 @@ import {
 import { AppShell } from '@/components/layout/AppShell';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { TeamLogo } from '@/components/shared/TeamLogo';
 
 const VISUAL_STEPS = [
   { beat: 1, num: '1', label: 'Alert', metric: '120 MB', tone: 'bad' as const },
@@ -80,6 +81,20 @@ export default function HomePage() {
               >
                 10 Scenarios
               </Link>
+            </div>
+            <div className="mt-6 inline-flex items-center gap-3.5 rounded-[8px] border border-border bg-white px-3.5 py-2.5">
+              <TeamLogo size="lg" />
+              <div className="leading-tight">
+                <div className="text-[11px] font-mono font-medium uppercase tracking-[0.04em] text-ink-muted">
+                  Built by
+                </div>
+                <div className="text-[16px] font-bold tracking-[-0.02em] text-ink">
+                  Team Encifers
+                </div>
+                <div className="font-mono text-[11px] text-ink-secondary">
+                  Dunesday 2026 · Track 1
+                </div>
+              </div>
             </div>
           </div>
 
@@ -306,8 +321,19 @@ export default function HomePage() {
           </div>
         </section>
 
-        <footer className="border-t border-border pt-4 font-mono text-[11px] text-ink-muted">
-          AegisMesh · Dunesday 2026 · Track 1 · Simulated data only
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <div className="flex items-center gap-2.5">
+            <TeamLogo size="md" />
+            <div className="leading-tight">
+              <div className="text-[12.5px] font-semibold text-ink">Team Encifers</div>
+              <div className="font-mono text-[11px] text-ink-muted">
+                AegisMesh · Dunesday 2026 · Track 1
+              </div>
+            </div>
+          </div>
+          <span className="font-mono text-[11px] text-ink-muted">
+            Simulated data only
+          </span>
         </footer>
       </div>
     </AppShell>
