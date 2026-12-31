@@ -1,0 +1,212 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-ibm-plex-sans), "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-heading: var(--font-ibm-plex-sans), "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-soft: var(--cobalt-soft);
+  --color-cobalt-border: var(--cobalt-border);
+
+  --color-blocked-text: var(--blocked-text);
+  --color-blocked-stroke: var(--blocked-stroke);
+  --color-blocked-border: var(--blocked-border);
+  --color-blocked-bg: var(--blocked-bg);
+
+  --color-active-text: var(--active-text);
+  --color-active-stroke: var(--active-stroke);
+  --color-active-border: var(--active-border);
+  --color-active-bg: var(--active-bg);
+
+  --color-unverified-text: var(--unverified-text);
+  --color-unverified-stroke: var(--unverified-stroke);
+  --color-unverified-border: var(--unverified-border);
+  --color-unverified-bg: var(--unverified-bg);
+
+  --color-partial-text: var(--partial-text);
+  --color-partial-stroke: var(--partial-stroke);
+  --color-partial-border: var(--partial-border);
+  --color-partial-bg: var(--partial-bg);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+}
+
+:root {
+  /* Architectural Swiss-Engineering Palette (Flush Hairlines, Zero Pastel Slop) */
+  --canvas: #f8f8f6;
+  --dot-grid: #dcdcd6;
+  --background: #ffffff;
+  --foreground: #111110;
+  --card: #ffffff;
+  --card-foreground: #111110;
+  --popover: #ffffff;
+  --popover-foreground: #111110;
+  --primary: #111110;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2ef;
+  --secondary-foreground: #111110;
+  --muted: #f2f2ef;
+  --muted-foreground: #4c4e54;
+  --accent: #f2f2ef;
+  --accent-foreground: #111110;
+  --destructive: #b91c1c;
+  --border: #e3e3de;
+  --input: #d1d1ca;
+  --ring: #1e3a8a;
+  --radius: 0.25rem;
+
+  --ink: #111110;
+  --ink-secondary: #43464d;
+  --ink-muted: #5b5e66;
+
+  /* Surgical Prussian Cobalt (active nav, step, focus only) */
+  --cobalt: #1d3c8c;
+  --cobalt-soft: #f0f3fa;
+  --cobalt-border: #c3d0eb;
+
+  /* Restrained Ink-First Semantic Colors (subtle neutral wash, strong ink & line) */
+  --blocked-text: #0a5c3d;
+  --blocked-stroke: #0e7a51;
+  --blocked-border: #bddbd0;
+  --blocked-bg: #f3f8f6;
+
+  --active-text: #a31c13;
+  --active-stroke: #c4281d;
+  --active-border: #e8c2be;
+  --active-bg: #faf4f3;
+
+  --unverified-text: #3d434f;
+  --unverified-stroke: #636b78;
+  --unverified-border: #cdd1d8;
+  --unverified-bg: #f4f5f7;
+
+  --partial-text: #7c4209;
+  --partial-stroke: #a85a0c;
+  --partial-border: #e6d1b8;
+  --partial-bg: #fbf7f2;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  ::selection {
+    background: #dbe4f7;
+    color: #1d3c8c;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 2px;
+  }
+}
+
+/* Flat pure architectural surface — NO puffy drop shadows, NO noisy wallpaper */
+.canvas-dot-grid {
+  background-color: #ffffff;
+}
+
+.elevation-node {
+  box-shadow: none;
+}
+
+.elevation-drawer {
+  box-shadow: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes threat-flow {
+  from {
+    stroke-dashoffset: 18;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.edge-leak-flow {
+  stroke-dasharray: 6 4;
+  animation: threat-flow 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge-leak-flow {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d1d1ca;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a3a39a;
+}

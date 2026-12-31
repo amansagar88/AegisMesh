@@ -1,0 +1,47 @@
+[
+  {
+    "number": 1,
+    "window": "0–15s",
+    "title": "Alert raised (R2 + R3 + R4)",
+    "summary": "F17 accessed 4 distinct classes and 120 MB in 5 minutes from unseen device D2.",
+    "talking_point": "Open with the question: 'We disabled the lecturer's account. Can it still open exam records?' Point out the correlated R2 + R3 + R4 trigger — no black-box AI claims.",
+    "default_step_label": "1 Alert",
+    "trigger": "alert"
+  },
+  {
+    "number": 2,
+    "window": "15–35s",
+    "title": "Disable F17 & send logout",
+    "summary": "Logout receipt returns 200 (pending). Email blocks (401), Exam portal still returns 200, File storage is unverified (503).",
+    "talking_point": "Highlight the aha moment: a logout receipt is not proof. Email checks central status live and blocks, while Exam portal's local JWT ignores disablement.",
+    "default_step_label": "2 Disable",
+    "trigger": "disable_logout"
+  },
+  {
+    "number": 3,
+    "window": "35–55s",
+    "title": "Compare 6 candidate responses",
+    "summary": "Preview graph impact before acting. Offline kills 50/50 student submissions; S8-only leaves S9 open; targeted revocation wins.",
+    "talking_point": "Click 'Take exam portal offline' to show collateral damage (0/50), then 'Revoke S8 only' (S9 remains), then select 'Revoke all F17 exam sessions'.",
+    "default_step_label": "3 Containment",
+    "trigger": "compare"
+  },
+  {
+    "number": 4,
+    "window": "55–75s",
+    "title": "Approve fix & verify fresh denial",
+    "summary": "Human analyst IT-Admin-01 approves targeted revocation. Bounded retries (0/2/5/10s) confirm 401 on S8 + S9 while 50/50 students keep submitting.",
+    "talking_point": "Show that human approval is logged, the sid revocation list fix blocks both sessions, and all 50 student receipt IDs remain green.",
+    "default_step_label": "4 Verify",
+    "trigger": "verify_fix"
+  },
+  {
+    "number": 5,
+    "window": "75–90s",
+    "title": "Replay failure mode (503 gap)",
+    "summary": "File Storage stops replying (503/timeout). Incident reopens immediately to Incomplete / Unverified (2/3 coverage).",
+    "talking_point": "Close strongly: a missing answer is never treated as a successful block. Later checks reopen the incident so the evidence gap stays visible.",
+    "default_step_label": "5 503 Gap",
+    "trigger": "replay_503"
+  }
+]

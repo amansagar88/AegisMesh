@@ -1,0 +1,14 @@
+[
+  { "num": 1, "title": "NIST SP 800-63B-4 / Session management", "note": "Independent identity-provider and application sessions.", "url": "https://pages.nist.gov/800-63-4/sp800-63b.html" },
+  { "num": 2, "title": "Okta / Universal Logout", "note": "Acknowledgement and downstream revocation behaviour.", "url": "https://developer.okta.com/docs/guides/universal-logout/" },
+  { "num": 3, "title": "Jackson, DuBois & Stallings / NADIR (1991)", "note": "Audit records and individual/collective profiles.", "url": "https://doi.org/10.1109/SECPRI.1991.148935" },
+  { "num": 4, "title": "ONIRA / Attack and service dependency graphs (2018)", "note": "Response cost and dependency-aware risk.", "url": "https://scholar.google.com/scholar?q=ONIRA+attack+service+dependency+graphs+2018" },
+  { "num": 5, "title": "Microsoft Defender XDR / Automatic attack disruption", "note": "Existing commercial detection and response.", "url": "https://learn.microsoft.com/en-us/defender-xdr/automatic-attack-disruption" },
+  { "num": 6, "title": "Rutgers University / Canvas incident (May 2026)", "note": "Exam-period downtime context, not the same technical cause (contextual news reference).", "url": null },
+  { "num": 7, "title": "OWASP / Logging Cheat Sheet", "note": "Sanitised security event logging.", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html" },
+  { "num": 8, "title": "USENIX 2018 / O Single Sign-Off, Where Art Thou?", "note": "Empirical study of cross-application account recovery.", "url": "https://www.usenix.org/conference/usenixsecurity18/presentation/gordon" },
+  { "num": 9, "title": "RFC 7009 / OAuth Token Revocation", "note": "Revocation semantics and propagation delays.", "url": "https://datatracker.ietf.org/doc/html/rfc7009" },
+  { "num": 10, "title": "RFC 7662 / Token Introspection", "note": "Checking token status with an authorisation server.", "url": "https://datatracker.ietf.org/doc/html/rfc7662" },
+  { "num": 11, "title": "RFC 8725 / JWT Best Current Practices", "note": "Signature, issuer, audience, and safe validation.", "url": "https://datatracker.ietf.org/doc/html/rfc8725" },
+  { "num": 12, "title": "OpenID Connect / Back-Channel Logout", "note": "Coordinated logout and session identifiers.", "url": "https://openid.net/specs/openid-connect-backchannel-1_0.html" }
+]

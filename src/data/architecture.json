@@ -1,0 +1,116 @@
+{
+  "layers": [
+    {
+      "step": "01",
+      "title": "Mock login + Email + Exam + Storage",
+      "detail": "Synthetic users and three genuinely independent session policies (live validation, local JWT, separate store with 503 failure switch)."
+    },
+    {
+      "step": "02",
+      "title": "Audit collector + SQLite",
+      "detail": "Schema-validated UTC events (schema v1.0), deduplicated event IDs, sessions, incidents, and action history."
+    },
+    {
+      "step": "03",
+      "title": "Rules + typed graph + response planner",
+      "detail": "Explainable R1–R4 detection, NetworkX directed typed graph, permission-aware path prediction, and disruption minimization."
+    },
+    {
+      "step": "04",
+      "title": "React / Next.js dashboard + approval",
+      "detail": "Human-in-the-loop approval gate, bounded 0/2/5/10s verification retries, independent probe receipts, and live 50-student status."
+    }
+  ],
+  "sqlite_tables": [
+    { "name": "accounts", "columns": "id, role, status, disabled_at (illustrative)" },
+    { "name": "devices", "columns": "device_ref, account_id, is_known, first_seen" },
+    { "name": "sessions", "columns": "session_ref, account_id, device_ref, app, state" },
+    { "name": "permissions", "columns": "role, app, operation, resource_scope" },
+    { "name": "audit_events", "columns": "event_id PK, schema_version, timestamp, http_status, bytes" },
+    { "name": "incidents", "columns": "incident_id, account_id, rules_json, state, opened_at" },
+    { "name": "actions", "columns": "action_id, incident_id, approver, executed_at, result" },
+    { "name": "checks", "columns": "check_id, app, session_ref, delay_s, http_status, fresh" },
+    { "name": "receipts", "columns": "receipt_id, student_id, submitted_at, status" }
+  ],
+  "api_endpoints": [
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "purpose": "Synthetic account and device label; issues test credentials to client only.",
+      "sample_req": { "account_id": "F17", "device_label": "D2" },
+      "sample_res": { "session_ref": "S8", "token_issued": true, "token_logged": false }
+    },
+    {
+      "method": "POST",
+      "path": "/events",
+      "purpose": "Validated audit event; server-side sources only.",
+      "sample_req": { "schema_version": "1.0", "event_id": "EVT-128", "account_id": "F17", "http_status": 200 },
+      "sample_res": { "accepted": true, "deduplicated": false }
+    },
+    {
+      "method": "GET",
+      "path": "/incidents",
+      "purpose": "Incident IDs, rule reasons, and status.",
+      "sample_res": { "incident_id": "INC-2026-F17", "rules": ["R2", "R3", "R4"], "state": "incomplete" }
+    },
+    {
+      "method": "GET",
+      "path": "/graph",
+      "purpose": "Nodes, typed edges, state, and snapshot time.",
+      "sample_res": { "nodes": 10, "edges": 9, "snapshot_at": "2026-12-31T03:30:05Z" }
+    },
+    {
+      "method": "POST",
+      "path": "/containment/simulate",
+      "purpose": "incident_id + candidate action; returns predicted impact without mutating state.",
+      "sample_req": { "incident_id": "INC-2026-F17", "action_id": "revoke_all_f17" },
+      "sample_res": { "residual_sessions": 0, "students_safe": 50, "faculty_safe": 10 }
+    },
+    {
+      "method": "POST",
+      "path": "/containment/execute",
+      "purpose": "incident_id, action_id, and human approval; executes supported action.",
+      "sample_req": { "incident_id": "INC-2026-F17", "action_id": "revoke_all_f17", "approved_by": "IT-Admin-01" },
+      "sample_res": { "status": "logout_sent", "idempotent": true }
+    },
+    {
+      "method": "GET",
+      "path": "/verification/{id}",
+      "purpose": "Fresh per-path decisions, timestamps, reason, and coverage.",
+      "sample_res": { "email": 401, "exam_portal": 401, "file_storage": 503, "coverage": "2/3" }
+    },
+    {
+      "method": "POST",
+      "path": "/demo/scenario",
+      "purpose": "Selected scenario and test settings (test-only route).",
+      "sample_req": { "scenario_id": "s6", "storage_503": true },
+      "sample_res": { "loaded": true, "scenario_id": "s6" }
+    },
+    {
+      "method": "POST",
+      "path": "/demo/reset",
+      "purpose": "Clear test state, regenerate fixtures, reset failure switches (test-only route).",
+      "sample_res": { "reset": true, "fixtures": "restored" }
+    }
+  ],
+  "team_plan": [
+    { "owner": "Member 1", "area": "Campus login & test apps", "scope": "Mock FastAPI login, signed JWT validation, app-specific session stores, revoke actions, and failure switch." },
+    { "owner": "Member 2", "area": "Audit logs & detection", "scope": "Event schema v1.0, SQLite persistence, rolling 5-minute windows, role baselines, and incident correlation." },
+    { "owner": "Member 3", "area": "Access graph & containment", "scope": "NetworkX directed graph, permission-aware paths, candidate simulation, impact counts, and verification states." },
+    { "owner": "Member 4", "area": "Dashboard & integration", "scope": "Next.js dashboard, evidence timeline, graph UI, human approval, response comparison, live receipts, and demo reset." }
+  ],
+  "build_order": [
+    "One real before/after protected request",
+    "Three app behaviors & shared JSON logs",
+    "Graph simulation, approval & verification",
+    "50-student async test, edge cases & rehearsal"
+  ],
+  "cut_order": "If behind schedule, cut ML (Isolation Forest), graph animations, WebSockets, and real identity integrations first. Keep actual revocation, independent proof, and testing.",
+  "judging_weights": [
+    { "label": "Technical", "pct": 25, "detail": "Real protected-request outcomes, validated logs, graph-based simulation." },
+    { "label": "Problem-solving", "pct": 25, "detail": "Compare baselines, verify residual access and legitimate submissions." },
+    { "label": "Innovation", "pct": 20, "detail": "Evidence-driven response comparison; credit existing research and tools." },
+    { "label": "UX", "pct": 15, "detail": "One clear incident view, access state, approval, and evidence freshness." },
+    { "label": "Presentation", "pct": 15, "detail": "Rehearse the demo; keep a recording of an actual test run as backup." }
+  ]
+}

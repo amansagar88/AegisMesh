@@ -1,0 +1,22 @@
+{
+  "nodes": [
+    { "id": "actor", "type": "account", "label": "Faculty F17", "description": "Central identity-provider account. Disabling stops new sign-ins but does not automatically end existing local JWT or independent app sessions." },
+    { "id": "email", "type": "app", "label": "Email App", "description": "Live validation (RFC 7662 pattern). Checks central session status on every request; fails closed and reports uncertainty if status service drops." },
+    { "id": "s8", "type": "session", "label": "Device D2 · S8", "description": "Primary flagged session on unseen device D2. Triggered R2 (new device) + R3 (4 distinct classes) + R4 (120 MB in 5 min)." },
+    { "id": "s9", "type": "session", "label": "Device D3 · S9", "description": "Second active F17 session on known device D3. Revoking S8 alone leaves S9 open — targeted containment must revoke both." },
+    { "id": "file_storage", "type": "app", "label": "File Storage", "description": "Independent session store with a test-only 503/timeout switch. An outage never proves a session ended." },
+    { "id": "exam_portal", "type": "app", "label": "Exam Portal", "description": "Shared service validating signed local JWTs (15-min expiry). Fix checks an app-side sid revoked-session list on every protected request. Sharing this node never grants students faculty permissions." },
+    { "id": "export_op", "type": "operation", "label": "Export Records", "description": "Protected faculty operation (e.g., CLASS-003 export). Authorized exclusively by faculty session edges." },
+    { "id": "submit_op", "type": "operation", "label": "Submit Answer", "description": "Protected student exam submission endpoint. Must stay available during targeted containment." },
+    { "id": "students", "type": "account", "label": "50 Students", "description": "50 legitimate student accounts submitting concurrently with unique receipts (RCP-2026-0401..0450)." },
+    { "id": "student_sessions", "type": "session", "label": "Student Sessions (50)", "description": "Explicit session-to-operation authorization edges isolate student submit rights from faculty export rights." }
+  ],
+  "edge_semantics": [
+    { "edge": "actor -> email", "type": "authorises", "note": "Live central validation" },
+    { "edge": "actor -> s8 / s9", "type": "authorises", "note": "Active session grants bound to device_ref" },
+    { "edge": "actor -> file_storage", "type": "depends-on", "note": "Separate store probe" },
+    { "edge": "s8 / s9 -> exam_portal", "type": "authorises", "note": "Local JWT validation (sid revocation fix)" },
+    { "edge": "exam_portal -> export_op", "type": "authorises", "note": "Faculty permissions only" },
+    { "edge": "students -> student_sessions -> exam_portal -> submit_op", "type": "authorises", "note": "Isolated student lane" }
+  ]
+}

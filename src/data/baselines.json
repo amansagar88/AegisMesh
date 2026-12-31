@@ -1,0 +1,82 @@
+[
+  {
+    "scenario_id": "s6",
+    "label": "S6 · Two sessions S8 & S9 (Flagship)",
+    "is_illustrative": true,
+    "note": "Illustrative simulation outputs modeled on Team Brief V2 p. 8 & p. 16. The official results sheet remains blank until live Round 2 FastAPI tests run.",
+    "summary_a": "2 residual Exam Portal sessions stay open",
+    "summary_b": "Logout receipt acknowledged; S8 & S9 unverified",
+    "summary_c": "0 known sessions left · 50/50 students safe",
+    "coverage_pct": { "a": 33, "b": 33, "c": 100 },
+    "students_safe": { "a": 50, "b": 50, "c": 50 },
+    "rows": [
+      { "metric": "Residual unauthorised sessions", "strategy_a": "2", "strategy_b": "2", "strategy_c": "0", "highlight_c": "good" },
+      { "metric": "False containment declarations", "strategy_a": "1", "strategy_b": "1", "strategy_c": "0", "highlight_c": "good" },
+      { "metric": "Time to verified containment (s)", "strategy_a": "—", "strategy_b": "—", "strategy_c": "5s", "highlight_c": "neutral" },
+      { "metric": "Students with submission receipts / 50", "strategy_a": "50/50", "strategy_b": "50/50", "strategy_c": "50/50", "highlight_c": "good" },
+      { "metric": "Other faculty interrupted", "strategy_a": "0/10", "strategy_b": "0/10", "strategy_c": "0/10", "highlight_c": "good" },
+      { "metric": "Verified paths / known in-scope paths", "strategy_a": "1/3", "strategy_b": "1/3", "strategy_c": "3/3", "highlight_c": "good" },
+      { "metric": "Unresolved / timed-out runs", "strategy_a": "1", "strategy_b": "1", "strategy_c": "0", "highlight_c": "good" }
+    ]
+  },
+  {
+    "scenario_id": "s7",
+    "label": "S7 · Slow logout (5s propagation)",
+    "is_illustrative": true,
+    "note": "Illustrative simulation outputs showing bounded retries catching propagation delay at T+5s.",
+    "summary_a": "Account disabled; S8 still responds 200",
+    "summary_b": "Stops at logout 200 before 5s delay clears",
+    "summary_c": "Retries 0s/2s/5s catch fresh 401 denial",
+    "coverage_pct": { "a": 33, "b": 67, "c": 100 },
+    "students_safe": { "a": 50, "b": 50, "c": 50 },
+    "rows": [
+      { "metric": "Residual unauthorised sessions", "strategy_a": "1", "strategy_b": "1 (window)", "strategy_c": "0", "highlight_c": "good" },
+      { "metric": "False containment declarations", "strategy_a": "1", "strategy_b": "1 (early)", "strategy_c": "0", "highlight_c": "good" },
+      { "metric": "Time to verified containment (s)", "strategy_a": "—", "strategy_b": "—", "strategy_c": "5s", "highlight_c": "neutral" },
+      { "metric": "Students with submission receipts / 50", "strategy_a": "50/50", "strategy_b": "50/50", "strategy_c": "50/50", "highlight_c": "good" },
+      { "metric": "Other faculty interrupted", "strategy_a": "0/10", "strategy_b": "0/10", "strategy_c": "0/10", "highlight_c": "good" },
+      { "metric": "Verified paths / known in-scope paths", "strategy_a": "1/3", "strategy_b": "2/3", "strategy_c": "3/3", "highlight_c": "good" },
+      { "metric": "Unresolved / timed-out runs", "strategy_a": "1", "strategy_b": "0", "strategy_c": "0", "highlight_c": "good" }
+    ]
+  },
+  {
+    "scenario_id": "s8",
+    "label": "S8 · Storage 503 / timeout",
+    "is_illustrative": true,
+    "note": "Illustrative simulation outputs: AegisMesh refuses to declare containment while File Storage returns 503.",
+    "summary_a": "No verification; silently misses outage",
+    "summary_b": "Treats timeout as closed (false containment)",
+    "summary_c": "Keeps incident open (2/3 verified, 1 gap)",
+    "coverage_pct": { "a": 0, "b": 33, "c": 67 },
+    "students_safe": { "a": 50, "b": 50, "c": 50 },
+    "rows": [
+      { "metric": "Residual unauthorised sessions", "strategy_a": "1", "strategy_b": "Unknown", "strategy_c": "0 known (1 unk)", "highlight_c": "warn" },
+      { "metric": "False containment declarations", "strategy_a": "1", "strategy_b": "1", "strategy_c": "0", "highlight_c": "good" },
+      { "metric": "Time to verified containment (s)", "strategy_a": "—", "strategy_b": "—", "strategy_c": "Deadline (10s)", "highlight_c": "warn" },
+      { "metric": "Students with submission receipts / 50", "strategy_a": "50/50", "strategy_b": "50/50", "strategy_c": "50/50", "highlight_c": "good" },
+      { "metric": "Other faculty interrupted", "strategy_a": "0/10", "strategy_b": "0/10", "strategy_c": "0/10", "highlight_c": "good" },
+      { "metric": "Verified paths / known in-scope paths", "strategy_a": "1/3", "strategy_b": "1/3", "strategy_c": "2/3", "highlight_c": "warn" },
+      { "metric": "Unresolved / timed-out runs", "strategy_a": "1", "strategy_b": "1", "strategy_c": "1 (flagged)", "highlight_c": "warn" }
+    ]
+  },
+  {
+    "scenario_id": "s4",
+    "label": "S4 · All apps block immediately",
+    "is_illustrative": true,
+    "note": "Illustrative simulation outputs confirming AegisMesh takes no redundant follow-up action when all apps verify 401.",
+    "summary_a": "Blocked but unverified",
+    "summary_b": "Blocked after logout receipt",
+    "summary_c": "Verified 3/3 — zero extra action needed",
+    "coverage_pct": { "a": 0, "b": 33, "c": 100 },
+    "students_safe": { "a": 50, "b": 50, "c": 50 },
+    "rows": [
+      { "metric": "Residual unauthorised sessions", "strategy_a": "0", "strategy_b": "0", "strategy_c": "0", "highlight_c": "good" },
+      { "metric": "False containment declarations", "strategy_a": "0", "strategy_b": "0", "strategy_c": "0", "highlight_c": "good" },
+      { "metric": "Time to verified containment (s)", "strategy_a": "—", "strategy_b": "—", "strategy_c": "0s", "highlight_c": "good" },
+      { "metric": "Students with submission receipts / 50", "strategy_a": "50/50", "strategy_b": "50/50", "strategy_c": "50/50", "highlight_c": "good" },
+      { "metric": "Other faculty interrupted", "strategy_a": "0/10", "strategy_b": "0/10", "strategy_c": "0/10", "highlight_c": "good" },
+      { "metric": "Verified paths / known in-scope paths", "strategy_a": "0/3", "strategy_b": "1/3", "strategy_c": "3/3", "highlight_c": "good" },
+      { "metric": "Unresolved / timed-out runs", "strategy_a": "0", "strategy_b": "0", "strategy_c": "0", "highlight_c": "good" }
+    ]
+  }
+]

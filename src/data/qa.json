@@ -1,0 +1,74 @@
+[
+  {
+    "id": "q1",
+    "category": "core",
+    "question": "Doesn't Microsoft Defender already do this?",
+    "answer": "Defender already correlates alerts and contains accounts or devices [5]. We test per-app verification and response impact, not a world-first invention."
+  },
+  {
+    "id": "q2",
+    "category": "core",
+    "question": "Why not just disable the account?",
+    "answer": "Independent app sessions may remain valid [1, 8, 9]. If all known paths are verified blocked, no extra action is needed."
+  },
+  {
+    "id": "q3",
+    "category": "core",
+    "question": "Why a graph instead of a dashboard?",
+    "answer": "Typed permission and dependency edges predict affected operations. A line alone cannot prove compromise."
+  },
+  {
+    "id": "q4",
+    "category": "core",
+    "question": "Where is machine learning?",
+    "answer": "Rules are explainable. ML is optional; later compare Isolation Forest on held-out labelled examples."
+  },
+  {
+    "id": "q5",
+    "category": "core",
+    "question": "Is a simulated campus enough?",
+    "answer": "The rules allow simulated data. Real deployment requires app integrations, permission, secure identity, and more diverse evaluation."
+  },
+  {
+    "id": "q6",
+    "category": "core",
+    "question": "How do we test without saving tokens?",
+    "answer": "A separate controlled client holds synthetic credentials in memory. AegisMesh receives only correlation IDs and fresh decision evidence [7]."
+  },
+  {
+    "id": "q7",
+    "category": "hard",
+    "question": "What if data was already downloaded?",
+    "answer": "Containment limits ongoing exposure. It cannot undo past disclosure. Audit metadata supports investigation and follow-up."
+  },
+  {
+    "id": "q8",
+    "category": "hard",
+    "question": "Why not expire tokens every minute?",
+    "answer": "Shorter lifetimes reduce exposure windows but do not guarantee immediate revocation. Refresh tokens and independent app sessions still matter; operational trade-offs vary [9]."
+  },
+  {
+    "id": "q9",
+    "category": "hard",
+    "question": "What if an app lies about being blocked?",
+    "answer": "A signed response proves origin and integrity, not truth. Independent authorised probes and enforcement telemetry improve evidence. A compromised application cannot be fully trusted."
+  },
+  {
+    "id": "q10",
+    "category": "hard",
+    "question": "Is user monitoring a privacy issue?",
+    "answer": "Yes. Use fictional IDs, minimal data, access controls, and retention limits. Never store credential secrets; require human approval for disruptive actions [7]."
+  },
+  {
+    "id": "q11",
+    "category": "hard",
+    "question": "Does HTTP 403 prove the session ended?",
+    "answer": "No. It proves the tested operation was denied for the expected reason. Other operations and sessions must be checked."
+  },
+  {
+    "id": "q12",
+    "category": "hard",
+    "question": "Is this a network IDS?",
+    "answer": "It is an identity-aware incident detection and response prototype using application and network-activity metadata. Deep packet inspection and broad network attack coverage are future work."
+  }
+]

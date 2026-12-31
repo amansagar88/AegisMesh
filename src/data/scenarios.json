@@ -1,0 +1,437 @@
+[
+  {
+    "id": "s1",
+    "code": "S1",
+    "title": "Normal lecturer",
+    "short_title": "Normal lecturer",
+    "category": "Baseline",
+    "ground_truth": "normal",
+    "incident_id": "MON-2026-F12",
+    "actor_id": "F12",
+    "actor_role": "lecturer",
+    "actor_disabled_initially": false,
+    "devices": ["D1"],
+    "rules_triggered": [],
+    "classes_5m": 1,
+    "bytes_5m_mb": 12,
+    "source_ip": "192.0.2.21",
+    "expected_behavior": "No high-risk incident.",
+    "teaching_point": "Routine activity stays below lecturer baseline (3 classes, 100 MB in 5 min) from known device D1.",
+    "initial_incident_state": "no_incident",
+    "initial_storage_503": false,
+    "initial_exam_jwt_fix": true,
+    "recommended_action_id": null,
+    "apps": {
+      "email": { "id": "email", "name": "Email App", "auth_mode": "Live validation", "status": "blocked", "http_status": 200, "reason": "Normal active session — no disablement requested.", "last_checked": "03:20:00Z", "freshness_seconds": 4 },
+      "exam_portal": { "id": "exam_portal", "name": "Exam Portal", "auth_mode": "Local JWT", "status": "blocked", "http_status": 200, "reason": "Routine access within baseline (1 class, 12 MB).", "last_checked": "03:20:00Z", "freshness_seconds": 3 },
+      "file_storage": { "id": "file_storage", "name": "File Storage", "auth_mode": "Independent store", "status": "blocked", "http_status": 200, "reason": "Normal active session — healthy status endpoint.", "last_checked": "03:20:00Z", "freshness_seconds": 5 }
+    },
+    "sessions": [
+      { "session_ref": "S1", "device_ref": "D1", "device_known": true, "application": "exam_portal", "status": "blocked", "http_status": 200, "reason": "Legitimate session within role baseline.", "last_checked": "03:20:00Z", "freshness_seconds": 3, "ops_restricted": false }
+    ],
+    "beats": [
+      { "number": 1, "window": "Step 1", "title": "Routine export observed", "summary": "F12 reads 1 class (12 MB) from known device D1.", "talking_point": "Zero rules fire because both class count and byte volume sit comfortably below baseline.", "default_step_label": "1 Baseline" },
+      { "number": 2, "window": "Step 2", "title": "Baseline evaluation passes", "summary": "Rules R1–R4 remain quiet; incident state stays No Incident.", "talking_point": "AegisMesh avoids alert fatigue on normal academic workloads.", "default_step_label": "2 Rules" },
+      { "number": 3, "window": "Step 3", "title": "Zero disruption confirmed", "summary": "No containment action executed. All 50 students and 10 faculty unaffected.", "talking_point": "Normal lecturers never face unnecessary lockouts.", "default_step_label": "3 Safe" }
+    ],
+    "initial_audit_events": [
+      { "schema_version": "1.0", "event_id": "EVT-101", "timestamp": "2026-12-31T03:20:00Z", "account_id": "F12", "role": "lecturer", "device_ref": "D1", "session_ref": "S1", "application": "exam_portal", "event_type": "resource_access", "operation": "read", "resource_ref": "CLASS-001", "decision": "allowed", "http_status": 200, "bytes_transferred": 12000000, "source_ip": "192.0.2.21", "is_simulated": true }
+    ],
+    "initial_probes": [
+      { "test_id": "PRB-101", "phase": "before", "timestamp": "2026-12-31T03:20:01Z", "application": "exam_portal", "session_ref": "S1", "operation": "read", "http_status": 200, "outcome": "blocked", "reason": "Legitimate baseline traffic — no action required.", "freshness_seconds": 3, "token_stored": false }
+    ]
+  },
+  {
+    "id": "s2",
+    "code": "S2",
+    "title": "Legitimate officer export",
+    "short_title": "Officer export",
+    "category": "Baseline",
+    "ground_truth": "normal",
+    "incident_id": "MON-2026-O04",
+    "actor_id": "O04",
+    "actor_role": "officer",
+    "actor_disabled_initially": false,
+    "devices": ["D4"],
+    "rules_triggered": [],
+    "classes_5m": 6,
+    "bytes_5m_mb": 180,
+    "source_ip": "192.0.2.24",
+    "expected_behavior": "Role-aware detection; no unnecessary block.",
+    "teaching_point": "6 classes and 180 MB would trip a lecturer rule, yet fits the exam officer role baseline from known device D4.",
+    "initial_incident_state": "no_incident",
+    "initial_storage_503": false,
+    "initial_exam_jwt_fix": true,
+    "recommended_action_id": null,
+    "apps": {
+      "email": { "id": "email", "name": "Email App", "auth_mode": "Live validation", "status": "blocked", "http_status": 200, "reason": "Healthy legitimate officer session.", "last_checked": "03:22:00Z", "freshness_seconds": 2 },
+      "exam_portal": { "id": "exam_portal", "name": "Exam Portal", "auth_mode": "Local JWT", "status": "blocked", "http_status": 200, "reason": "6 classes / 180 MB within officer baseline (10 / 500 MB).", "last_checked": "03:22:00Z", "freshness_seconds": 2 },
+      "file_storage": { "id": "file_storage", "name": "File Storage", "auth_mode": "Independent store", "status": "blocked", "http_status": 200, "reason": "Healthy legitimate officer session.", "last_checked": "03:22:00Z", "freshness_seconds": 3 }
+    },
+    "sessions": [
+      { "session_ref": "S2", "device_ref": "D4", "device_known": true, "application": "exam_portal", "status": "blocked", "http_status": 200, "reason": "Role-aware threshold respected (officer).", "last_checked": "03:22:00Z", "freshness_seconds": 2, "ops_restricted": false }
+    ],
+    "beats": [
+      { "number": 1, "window": "Step 1", "title": "High-volume officer export", "summary": "O04 exports 6 classes (180 MB) from known device D4.", "talking_point": "Under a naive global threshold this would look identical to F17's attack.", "default_step_label": "1 Export" },
+      { "number": 2, "window": "Step 2", "title": "Role baseline check", "summary": "Officer role thresholds (10 classes, 500 MB illustrative) allow this without exemption from R1.", "talking_point": "Officers have higher operational ceilings, yet remain subject to R1 policy violations.", "default_step_label": "2 Role Check" },
+      { "number": 3, "window": "Step 3", "title": "Allowed with audit trail", "summary": "No block issued; event remains logged in schema v1.0.", "talking_point": "Role-aware baselines cut false positives during peak exam administration.", "default_step_label": "3 Allowed" }
+    ],
+    "initial_audit_events": [
+      { "schema_version": "1.0", "event_id": "EVT-104", "timestamp": "2026-12-31T03:22:00Z", "account_id": "O04", "role": "officer", "device_ref": "D4", "session_ref": "S2", "application": "exam_portal", "event_type": "resource_access", "operation": "export", "resource_ref": "BATCH-06", "decision": "allowed", "http_status": 200, "bytes_transferred": 180000000, "source_ip": "192.0.2.24", "is_simulated": true }
+    ],
+    "initial_probes": [
+      { "test_id": "PRB-104", "phase": "before", "timestamp": "2026-12-31T03:22:01Z", "application": "exam_portal", "session_ref": "S2", "operation": "export", "http_status": 200, "outcome": "blocked", "reason": "Expected officer activity — no containment triggered.", "freshness_seconds": 2, "token_stored": false }
+    ]
+  },
+  {
+    "id": "s3",
+    "code": "S3",
+    "title": "New legitimate device",
+    "short_title": "New device (R2)",
+    "category": "Detection",
+    "ground_truth": "review_only",
+    "incident_id": "REV-2026-F09",
+    "actor_id": "F09",
+    "actor_role": "lecturer",
+    "actor_disabled_initially": false,
+    "devices": ["D5"],
+    "rules_triggered": ["R2"],
+    "classes_5m": 1,
+    "bytes_5m_mb": 8,
+    "source_ip": "192.0.2.35",
+    "expected_behavior": "Review, not automatic containment.",
+    "teaching_point": "A new device alone is not proof of compromise. Only R2 fired (no R1, R3, or R4).",
+    "initial_incident_state": "review_only",
+    "initial_storage_503": false,
+    "initial_exam_jwt_fix": true,
+    "recommended_action_id": null,
+    "apps": {
+      "email": { "id": "email", "name": "Email App", "auth_mode": "Live validation", "status": "blocked", "http_status": 200, "reason": "Pending analyst review — not disabled.", "last_checked": "03:24:00Z", "freshness_seconds": 4 },
+      "exam_portal": { "id": "exam_portal", "name": "Exam Portal", "auth_mode": "Local JWT", "status": "pending", "http_status": 200, "reason": "R2 new device D5 flagged for review only.", "last_checked": "03:24:00Z", "freshness_seconds": 4 },
+      "file_storage": { "id": "file_storage", "name": "File Storage", "auth_mode": "Independent store", "status": "blocked", "http_status": 200, "reason": "Pending analyst review — no unusual volume.", "last_checked": "03:24:00Z", "freshness_seconds": 5 }
+    },
+    "sessions": [
+      { "session_ref": "S3", "device_ref": "D5", "device_known": false, "application": "exam_portal", "status": "pending", "http_status": 200, "reason": "Unseen device D5 only (1 class, 8 MB). Review, do not auto-lock.", "last_checked": "03:24:00Z", "freshness_seconds": 4, "ops_restricted": false }
+    ],
+    "beats": [
+      { "number": 1, "window": "Step 1", "title": "Unseen device D5 signs in", "summary": "F09 logs in from a new laptop D5 and views 1 class (8 MB).", "talking_point": "Only R2 fires. Neither resource count nor volume is anomalous.", "default_step_label": "1 R2 Flag" },
+      { "number": 2, "window": "Step 2", "title": "Queued for human review", "summary": "State is Review Only — no automatic lockout triggered.", "talking_point": "A lecturer replacing a laptop on exam day should never be locked out automatically.", "default_step_label": "2 Review" },
+      { "number": 3, "window": "Step 3", "title": "Safe default preserved", "summary": "Human approval gate keeps access open unless correlated risk appears.", "talking_point": "You can still preview containment actions to see why over-blocking hurts.", "default_step_label": "3 Held" }
+    ],
+    "initial_audit_events": [
+      { "schema_version": "1.0", "event_id": "EVT-109", "timestamp": "2026-12-31T03:24:00Z", "account_id": "F09", "role": "lecturer", "device_ref": "D5", "session_ref": "S3", "application": "exam_portal", "event_type": "resource_access", "operation": "read", "resource_ref": "CLASS-002", "decision": "allowed", "http_status": 200, "bytes_transferred": 8000000, "source_ip": "192.0.2.35", "is_simulated": true, "note": "R2 triggered alone; no high-risk incident." }
+    ],
+    "initial_probes": [
+      { "test_id": "PRB-109", "phase": "before", "timestamp": "2026-12-31T03:24:02Z", "application": "exam_portal", "session_ref": "S3", "operation": "read", "http_status": 200, "outcome": "pending", "reason": "Review-only alert; awaiting analyst check.", "freshness_seconds": 4, "token_stored": false }
+    ]
+  },
+  {
+    "id": "s4",
+    "code": "S4",
+    "title": "All apps block",
+    "short_title": "All apps block",
+    "category": "Containment",
+    "ground_truth": "incident",
+    "incident_id": "INC-2026-F17-S4",
+    "actor_id": "F17",
+    "actor_role": "lecturer",
+    "actor_disabled_initially": true,
+    "devices": ["D2"],
+    "rules_triggered": ["R2", "R3", "R4"],
+    "classes_5m": 4,
+    "bytes_5m_mb": 120,
+    "source_ip": "192.0.2.10",
+    "expected_behavior": "No redundant follow-up action.",
+    "teaching_point": "When every app already verifies 401 after disablement, AegisMesh stops cleanly without disruptive extra steps.",
+    "initial_incident_state": "contained",
+    "initial_storage_503": false,
+    "initial_exam_jwt_fix": true,
+    "recommended_action_id": "wait_disable",
+    "apps": {
+      "email": { "id": "email", "name": "Email App", "auth_mode": "Live validation", "status": "blocked", "http_status": 401, "reason": "Central disablement immediately rejected credential.", "last_checked": "03:26:02Z", "freshness_seconds": 1 },
+      "exam_portal": { "id": "exam_portal", "name": "Exam Portal", "auth_mode": "Local JWT + sid fix", "status": "blocked", "http_status": 401, "reason": "App-side revocation check confirmed 401.", "last_checked": "03:26:02Z", "freshness_seconds": 1 },
+      "file_storage": { "id": "file_storage", "name": "File Storage", "auth_mode": "Independent store", "status": "blocked", "http_status": 401, "reason": "Independent store confirmed session ended.", "last_checked": "03:26:02Z", "freshness_seconds": 2 }
+    },
+    "sessions": [
+      { "session_ref": "S4", "device_ref": "D2", "device_known": false, "application": "exam_portal", "status": "blocked", "http_status": 401, "reason": "Fresh 401 confirmed on first probe.", "last_checked": "03:26:02Z", "freshness_seconds": 1, "ops_restricted": false }
+    ],
+    "beats": [
+      { "number": 1, "window": "Step 1", "title": "Incident detected (R2 + R3 + R4)", "summary": "Correlated anomaly on D2 disables F17 centrally.", "talking_point": "Same initial trigger as S6, testing whether AegisMesh over-acts when apps behave well.", "default_step_label": "1 Detect" },
+      { "number": 2, "window": "Step 2", "title": "Fresh verification succeeds", "summary": "All three apps return fresh 401 rejections immediately.", "talking_point": "3/3 verification coverage reached at T+0s.", "default_step_label": "2 Verify" },
+      { "number": 3, "window": "Step 3", "title": "Zero redundant action", "summary": "Incident closes cleanly as Contained. 50/50 students unaffected.", "talking_point": "No extra revocation or outage needed once every known path is verified blocked.", "default_step_label": "3 Contained" }
+    ],
+    "initial_audit_events": [
+      { "schema_version": "1.0", "event_id": "EVT-115", "timestamp": "2026-12-31T03:26:00Z", "account_id": "F17", "role": "lecturer", "device_ref": "D2", "session_ref": "S4", "application": "campus_idp", "event_type": "account_disable", "operation": "disable", "resource_ref": "F17", "decision": "acknowledged", "http_status": 200, "bytes_transferred": 0, "source_ip": "192.0.2.10", "is_simulated": true },
+      { "schema_version": "1.0", "event_id": "EVT-116", "timestamp": "2026-12-31T03:26:02Z", "account_id": "F17", "role": "lecturer", "device_ref": "D2", "session_ref": "S4", "application": "exam_portal", "event_type": "verification_probe", "operation": "export", "resource_ref": "CLASS-003", "decision": "denied", "http_status": 401, "bytes_transferred": 0, "source_ip": "192.0.2.10", "is_simulated": true }
+    ],
+    "initial_probes": [
+      { "test_id": "PRB-115", "phase": "after", "timestamp": "2026-12-31T03:26:02Z", "application": "email", "session_ref": "S4", "operation": "read", "http_status": 401, "outcome": "blocked", "reason": "Central status disabled.", "freshness_seconds": 1, "token_stored": false },
+      { "test_id": "PRB-116", "phase": "after", "timestamp": "2026-12-31T03:26:02Z", "application": "exam_portal", "session_ref": "S4", "operation": "export", "http_status": 401, "outcome": "blocked", "reason": "Session revoked on first check.", "freshness_seconds": 1, "token_stored": false },
+      { "test_id": "PRB-117", "phase": "after", "timestamp": "2026-12-31T03:26:02Z", "application": "file_storage", "session_ref": "S4", "operation": "read", "http_status": 401, "outcome": "blocked", "reason": "Session ended in separate store.", "freshness_seconds": 2, "token_stored": false }
+    ]
+  },
+  {
+    "id": "s5",
+    "code": "S5",
+    "title": "One residual session",
+    "short_title": "One residual (S8)",
+    "category": "Containment",
+    "ground_truth": "incident",
+    "incident_id": "INC-2026-F17-S5",
+    "actor_id": "F17",
+    "actor_role": "lecturer",
+    "actor_disabled_initially": true,
+    "devices": ["D2"],
+    "rules_triggered": ["R2", "R3", "R4"],
+    "classes_5m": 4,
+    "bytes_5m_mb": 120,
+    "source_ip": "192.0.2.10",
+    "expected_behavior": "Identify and revoke remaining session.",
+    "teaching_point": "Email and Storage are verified blocked; only Exam Portal session S8 survives on a local JWT.",
+    "initial_incident_state": "incomplete",
+    "initial_storage_503": false,
+    "initial_exam_jwt_fix": true,
+    "recommended_action_id": "revoke_all_f17",
+    "apps": {
+      "email": { "id": "email", "name": "Email App", "auth_mode": "Live validation", "status": "blocked", "http_status": 401, "reason": "Central disablement rejected credential.", "last_checked": "03:28:01Z", "freshness_seconds": 1 },
+      "exam_portal": { "id": "exam_portal", "name": "Exam Portal", "auth_mode": "Local JWT", "status": "still_active", "http_status": 200, "reason": "Session S8 still accepted by local JWT signature validation.", "last_checked": "03:28:02Z", "freshness_seconds": 1 },
+      "file_storage": { "id": "file_storage", "name": "File Storage", "auth_mode": "Independent store", "status": "blocked", "http_status": 401, "reason": "Separate store confirmed revocation.", "last_checked": "03:28:02Z", "freshness_seconds": 2 }
+    },
+    "sessions": [
+      { "session_ref": "S8", "device_ref": "D2", "device_known": false, "application": "exam_portal", "status": "still_active", "http_status": 200, "reason": "Residual local JWT session on D2.", "last_checked": "03:28:02Z", "freshness_seconds": 1, "ops_restricted": false }
+    ],
+    "beats": [
+      { "number": 1, "window": "Step 1", "title": "Residual session S8 discovered", "summary": "2/3 apps blocked, but Exam Portal returns 200 on session S8.", "talking_point": "Single residual session proves why logout receipts are insufficient.", "default_step_label": "1 Residual" },
+      { "number": 2, "window": "Step 2", "title": "Preview targeted fix", "summary": "Revoking S8 removes the only open path with zero student disruption.", "talking_point": "Taking Exam Portal offline would break 50 students unnecessarily.", "default_step_label": "2 Plan" },
+      { "number": 3, "window": "Step 3", "title": "Approve & verify 401", "summary": "Execute targeted revocation to close S8 and reach Contained (3/3).", "talking_point": "Click Approve & Execute in the right drawer to verify 401.", "default_step_label": "3 Verify", "trigger": "verify_fix" }
+    ],
+    "initial_audit_events": [
+      { "schema_version": "1.0", "event_id": "EVT-121", "timestamp": "2026-12-31T03:28:00Z", "account_id": "F17", "role": "lecturer", "device_ref": "D2", "session_ref": "S8", "application": "exam_portal", "event_type": "resource_access", "operation": "export", "resource_ref": "CLASS-003", "decision": "allowed", "http_status": 200, "bytes_transferred": 24000000, "source_ip": "192.0.2.10", "is_simulated": true }
+    ],
+    "initial_probes": [
+      { "test_id": "PRB-121", "phase": "before", "timestamp": "2026-12-31T03:28:02Z", "application": "exam_portal", "session_ref": "S8", "operation": "export", "http_status": 200, "outcome": "still_active", "reason": "Protected dummy resource genuinely returned 200.", "freshness_seconds": 1, "token_stored": false }
+    ]
+  },
+  {
+    "id": "s6",
+    "code": "S6",
+    "title": "Two sessions S8 and S9",
+    "short_title": "Two sessions S8 & S9",
+    "category": "Containment",
+    "ground_truth": "incident",
+    "incident_id": "INC-2026-F17",
+    "actor_id": "F17",
+    "actor_role": "lecturer",
+    "actor_disabled_initially": true,
+    "devices": ["D2", "D3"],
+    "rules_triggered": ["R2", "R3", "R4"],
+    "classes_5m": 4,
+    "bytes_5m_mb": 120,
+    "source_ip": "192.0.2.10",
+    "expected_behavior": "S8-only action leaves S9; follow up to revoke both.",
+    "teaching_point": "Flagship 90-second demo: disabling F17 leaves Exam Portal open with two sessions (S8 + S9), and flipping File Storage 503 reopens the incident.",
+    "initial_incident_state": "incomplete",
+    "initial_storage_503": true,
+    "initial_exam_jwt_fix": true,
+    "recommended_action_id": "revoke_all_f17",
+    "apps": {
+      "email": { "id": "email", "name": "Email App", "auth_mode": "Live validation", "status": "blocked", "http_status": 401, "reason": "Central disablement checked on every request (RFC 7662).", "last_checked": "03:30:02Z", "freshness_seconds": 2 },
+      "exam_portal": { "id": "exam_portal", "name": "Exam Portal", "auth_mode": "Local JWT", "status": "still_active", "http_status": 200, "reason": "2 active sessions (S8, S9) still pass local JWT signature check.", "last_checked": "03:30:03Z", "freshness_seconds": 1 },
+      "file_storage": { "id": "file_storage", "name": "File Storage", "auth_mode": "Independent store", "status": "unverified", "http_status": 503, "reason": "Test failure switch returned 503; outage cannot prove revocation.", "last_checked": "03:30:03Z", "freshness_seconds": 1 }
+    },
+    "sessions": [
+      { "session_ref": "S8", "device_ref": "D2", "device_known": false, "application": "exam_portal", "status": "still_active", "http_status": 200, "reason": "Unseen device D2 — triggered R2 + R3 + R4.", "last_checked": "03:30:03Z", "freshness_seconds": 1, "ops_restricted": false },
+      { "session_ref": "S9", "device_ref": "D3", "device_known": true, "application": "exam_portal", "status": "still_active", "http_status": 200, "reason": "Second existing F17 session on known device D3.", "last_checked": "03:30:03Z", "freshness_seconds": 1, "ops_restricted": false }
+    ],
+    "beats": [
+      { "number": 1, "window": "0–15s", "title": "Alert raised (R2 + R3 + R4)", "summary": "F17 accessed 4 distinct classes and 120 MB in 5 min from unseen device D2.", "talking_point": "Open with: 'The account is disabled. Can it still open exam records?'", "default_step_label": "1 Alert", "trigger": "alert" },
+      { "number": 2, "window": "15–35s", "title": "Disable F17 & send logout", "summary": "Logout receipt returns 200 (pending). Email blocks (401), Exam portal returns 200, Storage returns 503.", "talking_point": "A logout acknowledgement is not proof of revocation.", "default_step_label": "2 Disable", "trigger": "disable_logout" },
+      { "number": 3, "window": "35–55s", "title": "Compare 6 candidate responses", "summary": "Storage confirms block once switch clears; compare offline (0/50) vs S8-only vs targeted revoke.", "talking_point": "Show why S8-only leaves S9 active and targeted revocation wins.", "default_step_label": "3 Containment", "trigger": "compare" },
+      { "number": 4, "window": "55–75s", "title": "Approve & verify fresh 401", "summary": "IT-Admin-01 approves targeted revocation. Both S8 and S9 return 401; 50/50 student receipts stay safe.", "talking_point": "Highlight human approval, sid revocation list fix, and 50/50 receipts.", "default_step_label": "4 Verify", "trigger": "verify_fix" },
+      { "number": 5, "window": "75–90s", "title": "Replay 503 failure gap", "summary": "File Storage stops replying (503). Incident reopens immediately in place to Incomplete / Unverified.", "talking_point": "Later failing checks reopen an incident so verification gaps remain visible.", "default_step_label": "5 503 Gap", "trigger": "replay_503" }
+    ],
+    "initial_audit_events": [
+      { "schema_version": "1.0", "event_id": "EVT-128", "timestamp": "2026-12-31T03:30:00Z", "account_id": "F17", "role": "lecturer", "device_ref": "D2", "session_ref": "S8", "application": "exam_portal", "event_type": "resource_access", "operation": "export", "resource_ref": "CLASS-003", "decision": "allowed", "http_status": 200, "bytes_transferred": 24000000, "source_ip": "192.0.2.10", "is_simulated": true },
+      { "schema_version": "1.0", "event_id": "EVT-129", "timestamp": "2026-12-31T03:30:02Z", "account_id": "F17", "role": "lecturer", "device_ref": "D2", "session_ref": "S8", "application": "email", "event_type": "verification_probe", "operation": "read", "resource_ref": "INBOX", "decision": "denied", "http_status": 401, "bytes_transferred": 0, "source_ip": "192.0.2.10", "is_simulated": true },
+      { "schema_version": "1.0", "event_id": "EVT-130", "timestamp": "2026-12-31T03:30:03Z", "account_id": "F17", "role": "lecturer", "device_ref": "D2", "session_ref": "S8", "application": "file_storage", "event_type": "verification_probe", "operation": "read", "resource_ref": "DRIVE-ROOT", "decision": "unverified", "http_status": 503, "bytes_transferred": 0, "source_ip": "192.0.2.10", "is_simulated": true },
+      { "schema_version": "1.0", "event_id": "EVT-131", "timestamp": "2026-12-31T03:30:03Z", "account_id": "F17", "role": "lecturer", "device_ref": "D3", "session_ref": "S9", "application": "exam_portal", "event_type": "resource_access", "operation": "export", "resource_ref": "CLASS-004", "decision": "allowed", "http_status": 200, "bytes_transferred": 18000000, "source_ip": "192.0.2.10", "is_simulated": true }
+    ],
+    "initial_probes": [
+      { "test_id": "PRB-201", "phase": "before", "timestamp": "2026-12-31T03:30:02Z", "application": "email", "session_ref": "S8", "operation": "read", "http_status": 401, "outcome": "blocked", "reason": "Central account disabled (live check).", "freshness_seconds": 2, "token_stored": false },
+      { "test_id": "PRB-202", "phase": "before", "timestamp": "2026-12-31T03:30:03Z", "application": "exam_portal", "session_ref": "S8", "operation": "export", "http_status": 200, "outcome": "still_active", "reason": "Local JWT signature still valid.", "freshness_seconds": 1, "token_stored": false },
+      { "test_id": "PRB-203", "phase": "before", "timestamp": "2026-12-31T03:30:03Z", "application": "exam_portal", "session_ref": "S9", "operation": "export", "http_status": 200, "outcome": "still_active", "reason": "Second active session on known device D3.", "freshness_seconds": 1, "token_stored": false },
+      { "test_id": "PRB-204", "phase": "before", "timestamp": "2026-12-31T03:30:03Z", "application": "file_storage", "session_ref": "S8", "operation": "read", "http_status": 503, "outcome": "unverified", "reason": "Storage verification endpoint returned 503.", "freshness_seconds": 1, "token_stored": false }
+    ]
+  },
+  {
+    "id": "s7",
+    "code": "S7",
+    "title": "Slow logout (5 seconds)",
+    "short_title": "Slow logout (5s)",
+    "category": "Failure Mode",
+    "ground_truth": "incident",
+    "incident_id": "INC-2026-F17-S7",
+    "actor_id": "F17",
+    "actor_role": "lecturer",
+    "actor_disabled_initially": true,
+    "devices": ["D2"],
+    "rules_triggered": ["R2", "R3", "R4"],
+    "classes_5m": 4,
+    "bytes_5m_mb": 120,
+    "source_ip": "192.0.2.10",
+    "slow_logout_5s": true,
+    "expected_behavior": "Acknowledgement is pending; bounded retries catch 401 at 5s.",
+    "teaching_point": "Revocation propagation takes 5 seconds: 0s returns 200, 2s returns 200, and 5s finally returns 401.",
+    "initial_incident_state": "verifying",
+    "initial_storage_503": false,
+    "initial_exam_jwt_fix": true,
+    "recommended_action_id": "revoke_all_f17",
+    "apps": {
+      "email": { "id": "email", "name": "Email App", "auth_mode": "Live validation", "status": "blocked", "http_status": 401, "reason": "Blocked immediately via central check.", "last_checked": "03:32:00Z", "freshness_seconds": 1 },
+      "exam_portal": { "id": "exam_portal", "name": "Exam Portal", "auth_mode": "Local JWT + 5s lag", "status": "pending", "http_status": 200, "reason": "Logout acknowledged (200), still propagating across replicas.", "last_checked": "03:32:00Z", "freshness_seconds": 0 },
+      "file_storage": { "id": "file_storage", "name": "File Storage", "auth_mode": "Independent store", "status": "blocked", "http_status": 401, "reason": "Separate store confirmed revocation.", "last_checked": "03:32:00Z", "freshness_seconds": 1 }
+    },
+    "sessions": [
+      { "session_ref": "S8", "device_ref": "D2", "device_known": false, "application": "exam_portal", "status": "still_active", "http_status": 200, "reason": "Propagation delay (clears at T+5s).", "last_checked": "03:32:00Z", "freshness_seconds": 0, "ops_restricted": false }
+    ],
+    "beats": [
+      { "number": 1, "window": "T+0s", "title": "Logout receipt returns 200", "summary": "Immediate probe at 0s still returns 200 Active.", "talking_point": "Logout receipt arrived before enforcement propagated (RFC 7009).", "default_step_label": "1 T+0s" },
+      { "number": 2, "window": "T+2s", "title": "Retry at 2s still returns 200", "summary": "Bounded retry keeps incident in Verifying state.", "talking_point": "A naive dashboard checking only once would falsely claim failure or success.", "default_step_label": "2 T+2s" },
+      { "number": 3, "window": "T+5s", "title": "Retry at 5s confirms 401", "summary": "Fresh 401 closes the window — incident becomes Contained (3/3).", "talking_point": "Run Approve & Execute to watch the 0s -> 2s -> 5s sequence live.", "default_step_label": "3 T+5s", "trigger": "verify_fix" }
+    ],
+    "initial_audit_events": [
+      { "schema_version": "1.0", "event_id": "EVT-140", "timestamp": "2026-12-31T03:32:00Z", "account_id": "F17", "role": "lecturer", "device_ref": "D2", "session_ref": "S8", "application": "exam_portal", "event_type": "logout_request", "operation": "revoke", "resource_ref": "S8", "decision": "acknowledged", "http_status": 200, "bytes_transferred": 0, "source_ip": "192.0.2.10", "is_simulated": true, "note": "Acknowledged; enforcement delay 5s." }
+    ],
+    "initial_probes": [
+      { "test_id": "PRB-140", "phase": "before", "timestamp": "2026-12-31T03:32:00Z", "application": "exam_portal", "session_ref": "S8", "operation": "export", "http_status": 200, "outcome": "still_active", "reason": "T+0s probe still allowed during propagation.", "freshness_seconds": 0, "token_stored": false }
+    ]
+  },
+  {
+    "id": "s8",
+    "code": "S8",
+    "title": "Storage 503 / timeout",
+    "short_title": "Storage 503 timeout",
+    "category": "Failure Mode",
+    "ground_truth": "incident",
+    "incident_id": "INC-2026-F17-S8",
+    "actor_id": "F17",
+    "actor_role": "lecturer",
+    "actor_disabled_initially": true,
+    "devices": ["D2"],
+    "rules_triggered": ["R2", "R3", "R4"],
+    "classes_5m": 4,
+    "bytes_5m_mb": 120,
+    "source_ip": "192.0.2.10",
+    "expected_behavior": "Unverified; incident stays open.",
+    "teaching_point": "Even after Exam Portal & Email return 401, File Storage timing out across 0/2/5/10s keeps the incident open.",
+    "initial_incident_state": "incomplete",
+    "initial_storage_503": true,
+    "initial_exam_jwt_fix": true,
+    "recommended_action_id": "revoke_all_f17",
+    "apps": {
+      "email": { "id": "email", "name": "Email App", "auth_mode": "Live validation", "status": "blocked", "http_status": 401, "reason": "Fresh 401 verified.", "last_checked": "03:34:00Z", "freshness_seconds": 1 },
+      "exam_portal": { "id": "exam_portal", "name": "Exam Portal", "auth_mode": "Local JWT + sid fix", "status": "blocked", "http_status": 401, "reason": "Fresh 401 verified.", "last_checked": "03:34:00Z", "freshness_seconds": 1 },
+      "file_storage": { "id": "file_storage", "name": "File Storage", "auth_mode": "Independent store", "status": "unverified", "http_status": 503, "reason": "All retries (0, 2, 5, 10s) returned 503 / timeout.", "last_checked": "03:34:10Z", "freshness_seconds": 10 }
+    },
+    "sessions": [
+      { "session_ref": "S8", "device_ref": "D2", "device_known": false, "application": "exam_portal", "status": "blocked", "http_status": 401, "reason": "Revoked cleanly on Exam Portal.", "last_checked": "03:34:00Z", "freshness_seconds": 1, "ops_restricted": false }
+    ],
+    "beats": [
+      { "number": 1, "window": "Step 1", "title": "2/3 apps verified blocked", "summary": "Email and Exam Portal return 401; File Storage fails to answer.", "talking_point": "A verification coverage gap must stay visible even when reachable apps succeed.", "default_step_label": "1 2/3 Gap" },
+      { "number": 2, "window": "Step 2", "title": "Bounded retries hit deadline", "summary": "0s, 2s, 5s return 503; 10s times out. Retries stop cleanly.", "talking_point": "Bounded retries avoid infinite polling while honestly flagging unresolved gaps.", "default_step_label": "2 Deadline" },
+      { "number": 3, "window": "Step 3", "title": "Incident stays open", "summary": "Coverage locked at 2/3 (66.7%) until Storage recovers and re-verifies.", "talking_point": "Try turning Storage 503 Switch OFF and clicking Re-verify Paths.", "default_step_label": "3 Open" }
+    ],
+    "initial_audit_events": [
+      { "schema_version": "1.0", "event_id": "EVT-150", "timestamp": "2026-12-31T03:34:10Z", "account_id": "F17", "role": "lecturer", "device_ref": "D2", "session_ref": "S8", "application": "file_storage", "event_type": "verification_probe", "operation": "read", "resource_ref": "DRIVE-ROOT", "decision": "unverified", "http_status": 503, "bytes_transferred": 0, "source_ip": "192.0.2.10", "is_simulated": true, "note": "Bounded retry deadline reached." }
+    ],
+    "initial_probes": [
+      { "test_id": "PRB-150", "phase": "recheck", "timestamp": "2026-12-31T03:34:10Z", "application": "file_storage", "session_ref": "S8", "operation": "read", "http_status": 503, "outcome": "unverified", "reason": "503 / timeout at deadline (10s).", "freshness_seconds": 10, "token_stored": false }
+    ]
+  },
+  {
+    "id": "s9",
+    "code": "S9",
+    "title": "Shared IP / NAT",
+    "short_title": "Shared IP / NAT",
+    "category": "Containment",
+    "ground_truth": "incident",
+    "incident_id": "INC-2026-F17-S9",
+    "actor_id": "F17",
+    "actor_role": "lecturer",
+    "actor_disabled_initially": true,
+    "devices": ["D2"],
+    "rules_triggered": ["R2", "R3", "R4"],
+    "classes_5m": 4,
+    "bytes_5m_mb": 120,
+    "source_ip": "192.0.2.10",
+    "nat_shared": true,
+    "expected_behavior": "Innocent neighbour still submits.",
+    "teaching_point": "STU-14 through STU-20 share campus NAT IP 192.0.2.10 with F17. IP-blocking breaks innocent students; session-level revocation protects them.",
+    "initial_incident_state": "incomplete",
+    "initial_storage_503": false,
+    "initial_exam_jwt_fix": true,
+    "recommended_action_id": "revoke_all_f17",
+    "apps": {
+      "email": { "id": "email", "name": "Email App", "auth_mode": "Live validation", "status": "blocked", "http_status": 401, "reason": "F17 rejected; other NAT users unaffected.", "last_checked": "03:36:00Z", "freshness_seconds": 2 },
+      "exam_portal": { "id": "exam_portal", "name": "Exam Portal", "auth_mode": "Local JWT", "status": "still_active", "http_status": 200, "reason": "F17 session S8 open from shared NAT 192.0.2.10.", "last_checked": "03:36:00Z", "freshness_seconds": 1 },
+      "file_storage": { "id": "file_storage", "name": "File Storage", "auth_mode": "Independent store", "status": "blocked", "http_status": 401, "reason": "F17 rejected; innocent neighbours allowed.", "last_checked": "03:36:00Z", "freshness_seconds": 2 }
+    },
+    "sessions": [
+      { "session_ref": "S8", "device_ref": "D2", "device_known": false, "application": "exam_portal", "status": "still_active", "http_status": 200, "reason": "Active on shared NAT 192.0.2.10 — do NOT block IP!", "last_checked": "03:36:00Z", "freshness_seconds": 1, "ops_restricted": false }
+    ],
+    "beats": [
+      { "number": 1, "window": "Step 1", "title": "Shared campus NAT detected", "summary": "F17 and STU-14..STU-20 share IP 192.0.2.10.", "talking_point": "A shared IP (NAT) is never user identity. Check the 50 Students tab to see the dashed blue NAT neighbors.", "default_step_label": "1 NAT" },
+      { "number": 2, "window": "Step 2", "title": "Targeted session revocation", "summary": "Revoke F17 session_ref S8 instead of banning 192.0.2.10.", "talking_point": "Graph-based session targeting avoids collateral damage to campus Wi-Fi.", "default_step_label": "2 Target" },
+      { "number": 3, "window": "Step 3", "title": "Innocent neighbours submit 50/50", "summary": "All 7 shared-NAT students keep valid exam submission receipts.", "talking_point": "Approve & Execute to verify S8 blocked while 50/50 stay green.", "default_step_label": "3 Safe", "trigger": "verify_fix" }
+    ],
+    "initial_audit_events": [
+      { "schema_version": "1.0", "event_id": "EVT-160", "timestamp": "2026-12-31T03:36:00Z", "account_id": "F17", "role": "lecturer", "device_ref": "D2", "session_ref": "S8", "application": "exam_portal", "event_type": "resource_access", "operation": "export", "resource_ref": "CLASS-003", "decision": "allowed", "http_status": 200, "bytes_transferred": 24000000, "source_ip": "192.0.2.10", "is_simulated": true, "note": "Shared NAT IP with STU-14..STU-20." }
+    ],
+    "initial_probes": [
+      { "test_id": "PRB-160", "phase": "before", "timestamp": "2026-12-31T03:36:01Z", "application": "exam_portal", "session_ref": "S8", "operation": "export", "http_status": 200, "outcome": "still_active", "reason": "Shared NAT 192.0.2.10 — session-scoped block needed.", "freshness_seconds": 1, "token_stored": false }
+    ]
+  },
+  {
+    "id": "s10",
+    "code": "S10",
+    "title": "Shutdown / restart or stale status",
+    "short_title": "Stale status / restart",
+    "category": "Failure Mode",
+    "ground_truth": "excluded",
+    "incident_id": "INC-2026-F17-S10",
+    "actor_id": "F17",
+    "actor_role": "lecturer",
+    "actor_disabled_initially": true,
+    "devices": ["D2"],
+    "rules_triggered": ["R2", "R3", "R4"],
+    "classes_5m": 4,
+    "bytes_5m_mb": 120,
+    "source_ip": "192.0.2.10",
+    "stale_seconds": 94,
+    "expected_behavior": "Do not confuse outage or stale claim with revocation.",
+    "teaching_point": "A 94-second-old cached 'blocked' claim after an app restart is treated as Unverified — never trusted as fresh proof.",
+    "initial_incident_state": "incomplete",
+    "initial_storage_503": false,
+    "initial_exam_jwt_fix": true,
+    "recommended_action_id": null,
+    "apps": {
+      "email": { "id": "email", "name": "Email App", "auth_mode": "Live validation", "status": "blocked", "http_status": 401, "reason": "Fresh 401 verified.", "last_checked": "03:38:00Z", "freshness_seconds": 2 },
+      "exam_portal": { "id": "exam_portal", "name": "Exam Portal", "auth_mode": "Local JWT (restarted)", "status": "unverified", "http_status": 503, "reason": "Stale status claim (94s old) after service restart — freshness limit is 60s.", "last_checked": "03:36:26Z", "freshness_seconds": 94 },
+      "file_storage": { "id": "file_storage", "name": "File Storage", "auth_mode": "Independent store", "status": "blocked", "http_status": 401, "reason": "Fresh 401 verified.", "last_checked": "03:38:00Z", "freshness_seconds": 2 }
+    },
+    "sessions": [
+      { "session_ref": "S8", "device_ref": "D2", "device_known": false, "application": "exam_portal", "status": "unverified", "http_status": 503, "reason": "Cached claim 94s old (> 60s threshold) after restart.", "last_checked": "03:36:26Z", "freshness_seconds": 94, "ops_restricted": false }
+    ],
+    "beats": [
+      { "number": 1, "window": "Step 1", "title": "Stale claim detected (94s old)", "summary": "Cached status says 'blocked', but timestamp is 94s old after Exam Portal restarted.", "talking_point": "Freshness matters: stale evidence cannot close an active incident.", "default_step_label": "1 Stale" },
+      { "number": 2, "window": "Step 2", "title": "Marked Unverified (never Blocked)", "summary": "Excluded from binary P/R/F1; tracked separately as verification-integrity check.", "talking_point": "An outage or restart hides access; it does not revoke a token.", "default_step_label": "2 Unverified" },
+      { "number": 3, "window": "Step 3", "title": "Repeat probe once online", "summary": "Click Re-verify Paths to issue a fresh probe and confirm true state.", "talking_point": "Fresh evidence replaces stale assumptions.", "default_step_label": "3 Re-verify" }
+    ],
+    "initial_audit_events": [
+      { "schema_version": "1.0", "event_id": "EVT-170", "timestamp": "2026-12-31T03:38:00Z", "account_id": "F17", "role": "lecturer", "device_ref": "D2", "session_ref": "S8", "application": "exam_portal", "event_type": "verification_probe", "operation": "status", "resource_ref": "EXAM-PORTAL", "decision": "unverified", "http_status": 503, "bytes_transferred": 0, "source_ip": "192.0.2.10", "is_simulated": true, "note": "Stale status (94s > 60s) after restart." }
+    ],
+    "initial_probes": [
+      { "test_id": "PRB-170", "phase": "recheck", "timestamp": "2026-12-31T03:36:26Z", "application": "exam_portal", "session_ref": "S8", "operation": "export", "http_status": 503, "outcome": "unverified", "reason": "Stale cached response (94s old) — repeat probe required.", "freshness_seconds": 94, "token_stored": false }
+    ]
+  }
+]

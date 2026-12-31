@@ -1,0 +1,34 @@
+[
+  {
+    "id": "R1",
+    "name": "Policy violation",
+    "description": "Attempt to access a resource outside assigned permissions; flag for urgent review.",
+    "lecturer_threshold": "Any denied permission",
+    "officer_threshold": "Any denied permission",
+    "triggers_standalone": true
+  },
+  {
+    "id": "R2",
+    "name": "New device",
+    "description": "Device reference absent from the account's known-device history (e.g., D2).",
+    "lecturer_threshold": "Unseen device_ref",
+    "officer_threshold": "Unseen device_ref",
+    "triggers_standalone": false
+  },
+  {
+    "id": "R3",
+    "name": "Resource anomaly",
+    "description": "Distinct classes accessed in 5 minutes exceed the role or user historical baseline.",
+    "lecturer_threshold": "> 3 classes / 5 min",
+    "officer_threshold": "> 10 classes / 5 min (illustrative)",
+    "triggers_standalone": false
+  },
+  {
+    "id": "R4",
+    "name": "Volume anomaly",
+    "description": "Bytes transferred in 5 minutes reach max(5 × historical median, role-specific floor).",
+    "lecturer_threshold": "≥ 100 MB / 5 min",
+    "officer_threshold": "≥ 500 MB / 5 min (illustrative)",
+    "triggers_standalone": false
+  }
+]
