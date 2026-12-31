@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Pause, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { getScenarioById } from '@/lib/simulator';
 import { cn } from '@/lib/utils';
@@ -9,58 +9,64 @@ import type { SimulatorState } from '@/lib/types';
 
 interface ScriptPanelProps {
   state: SimulatorState;
-  autoPlaying: boolean;
   onSelectBeat: (beat: number) => void;
-  onToggleAutoPlay: () => void;
 }
 
-export function ScriptPanel({
-  state,
-  autoPlaying,
-  onSelectBeat,
-  onToggleAutoPlay,
-}: ScriptPanelProps) {
+export function ScriptPanel({ state, onSelectBeat }: ScriptPanelProps) {
   const scenario = getScenarioById(state.scenario_id);
+  const canPrev = state.current_beat > 1;
+  const canNext = state.current_beat < scenario.beats.length;
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-border bg-card px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-border bg-card px-4 py-2.5">
         <div>
           <h3 className="text-[13.5px] font-semibold text-ink">
             {scenario.id === 's6'
-              ? '90-Second Demo Script (Team Brief V2 p. 17)'
-              : `${scenario.code} · ${scenario.title} Walkthrough`}
+              ? '90-Second Demo Steps'
+              : `${scenario.code} · ${scenario.title}`}
           </h3>
-          <p className="mt-0.5 text-[11.5px] text-ink-secondary">
-            {scenario.teaching_point}
+          <p className="mt-0.5 text-[11.5px] text-ink-muted">
+            Manual step-by-step control · click any step or use Back / Next.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <Button
             type="button"
             variant="outline"
             size="sm"
-            onClick={onToggleAutoPlay}
-            className="h-8 gap-1.5 rounded-[6px] text-[12px]"
+            disabled={!canPrev}
+            onClick={() => canPrev && onSelectBeat(state.current_beat - 1)}
+            className="h-7 gap-1 rounded-[4px] px-2.5 text-[12px]"
           >
-            {autoPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-            {autoPlaying ? 'Pause' : 'Auto-Play'}
+            <ArrowLeft className="h-3 w-3" />
+            Back
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            disabled={!canNext}
+            onClick={() => canNext && onSelectBeat(state.current_beat + 1)}
+            className="h-7 gap-1 rounded-[4px] bg-[#111110] px-2.5 text-[12px] text-white hover:bg-[#2a2a28]"
+          >
+            Next
+            <ArrowRight className="h-3 w-3" />
           </Button>
           {scenario.id === 's6' ? (
             <Link
               href="/simulator?scenario=s8"
               className={cn(
                 buttonVariants({ variant: 'ghost', size: 'sm' }),
-                'h-8 gap-1 rounded-[6px] text-[12px] text-cobalt hover:bg-cobalt-soft hover:text-cobalt'
+                'ml-1 h-7 gap-1 rounded-[4px] text-[12px] text-cobalt hover:bg-cobalt-soft hover:text-cobalt'
               )}
             >
-              Open standalone S8 <ArrowRight className="h-3 w-3" />
+              S8 <ArrowRight className="h-3 w-3" />
             </Link>
           ) : null}
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="divide-y divide-border overflow-hidden rounded-[4px] border border-border bg-card">
         {scenario.beats.map((beat) => {
           const active = state.current_beat === beat.number;
           return (
@@ -69,18 +75,14 @@ export function ScriptPanel({
               type="button"
               onClick={() => onSelectBeat(beat.number)}
               className={cn(
-                'flex w-full items-start gap-3 rounded-[4px] border p-3.5 text-left transition-colors',
-                active
-                  ? 'border-cobalt bg-cobalt-soft/70'
-                  : 'border-border bg-card hover:border-zinc-400'
+                'flex w-full items-baseline gap-3 px-4 py-2.5 text-left transition-colors',
+                active ? 'bg-cobalt-soft/70' : 'hover:bg-[#f8f8f6]'
               )}
             >
               <span
                 className={cn(
-                  'shrink-0 rounded-[4px] border px-2 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums',
-                  active
-                    ? 'border-cobalt bg-cobalt text-white'
-                    : 'border-border bg-zinc-50 text-ink-secondary'
+                  'w-[58px] shrink-0 font-mono text-[11px] font-semibold tabular-nums',
+                  active ? 'text-cobalt' : 'text-ink-muted'
                 )}
               >
                 {beat.window}
@@ -89,11 +91,8 @@ export function ScriptPanel({
                 <span className="block text-[13px] font-semibold text-ink">
                   {beat.title}
                 </span>
-                <span className="mt-1 block text-[12px] leading-[1.45] text-ink-secondary">
-                  {beat.summary}
-                </span>
-                <span className="mt-1.5 block border-t border-border/80 pt-1.5 text-[11.5px] italic text-ink-muted">
-                  Presenter cue: {beat.talking_point}
+                <span className="mt-0.5 block text-[12px] text-ink-secondary">
+                  {beat.talking_point}
                 </span>
               </span>
             </button>

@@ -1,5 +1,20 @@
 'use client';
 
+import {
+  AlertTriangle,
+  Check,
+  Database,
+  Download,
+  HelpCircle,
+  KeyRound,
+  Laptop,
+  Mail,
+  Send,
+  Smartphone,
+  UserX,
+  Users,
+  X,
+} from 'lucide-react';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import graphTemplate from '@/data/graph-template.json';
 import { pathStatusLabel, pathStatusTone } from '@/components/shared/StatusBadge';
@@ -11,6 +26,8 @@ interface AccessGraphProps {
   state: SimulatorState;
   previewActionId: ContainmentActionId | null;
   calmMode?: boolean;
+  /** Current flagship guided stage (0..5) used for visual focus hierarchy */
+  focusStage?: number;
 }
 
 interface NodePortBox {
@@ -107,7 +124,12 @@ interface InspectorInfo {
   freshness: string;
 }
 
-export function AccessGraph({ state, previewActionId, calmMode = false }: AccessGraphProps) {
+export function AccessGraph({
+  state,
+  previewActionId,
+  calmMode = false,
+  focusStage,
+}: AccessGraphProps) {
   const scenario = getScenarioById(state.scenario_id);
   const hasTwoSessions = state.sessions.length >= 2;
   const primarySession = state.sessions[0];
@@ -208,6 +230,44 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
   const activeThreatFlow = !calmMode && s1Status === 'still_active' && !s1PreviewCut;
   const activeS2ThreatFlow =
     !calmMode && hasTwoSessions && s2Status === 'still_active' && !s2PreviewCut;
+
+  // Visual focus hierarchy: dim unrelated nodes slightly so the eye lands immediately
+  // on the exact node that needs attention at each stage (even with Tour closed).
+  const isFlagshipFocus = state.scenario_id === 's6' && typeof focusStage === 'number';
+  const focusSet: Set<string> | null = (() => {
+    if (!isFlagshipFocus) return null;
+    if (focusStage === 1) return new Set(['actor', 's1', 'portal', 'exp']);
+    if (focusStage === 2) return new Set(['email', 's1', 's2', 'portal', 'storage']);
+    if (focusStage === 3) return new Set(['s1', 's2', 'portal', 'students', 'stusess', 'sub']);
+    if (focusStage === 5) return new Set(['storage', 'actor']);
+    return null;
+  })();
+
+  const primaryFocusId: string | null = (() => {
+    if (!isFlagshipFocus) return null;
+    if (focusStage === 1) return 's1';
+    if (focusStage === 2) return 'portal';
+    if (focusStage === 3) return 's1';
+    if (focusStage === 5) return 'storage';
+    return null;
+  })();
+
+  const focusClass = (nodeId: string) => {
+    const isPrimary = primaryFocusId === nodeId;
+    const isDimmed = Boolean(focusSet && !focusSet.has(nodeId));
+    return cn(
+      'transition-all duration-200',
+      isDimmed && 'opacity-45 hover:opacity-100',
+      isPrimary &&
+        (focusStage === 1
+          ? 'ring-2 ring-active-stroke/35'
+          : focusStage === 2
+            ? 'ring-2 ring-active-stroke/35'
+            : focusStage === 5
+              ? 'ring-2 ring-unverified-stroke/45'
+              : 'ring-2 ring-cobalt/35')
+    );
+  };
 
   const computeEdges = useCallback(() => {
     const actor = measure(nodeRefs.current.actor);
@@ -509,8 +569,90 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
       selected && 'border-cobalt ring-1 ring-cobalt'
     );
 
+  const edgeOpacity = (id: string) => {
+    if (!isFlagshipFocus) return 1;
+    if (focusStage === 1) return id === 'actor-s1' || id === 's1-portal' || id === 'portal-export' ? 1 : 0.2;
+    if (focusStage === 2) return id === 'actor-email' || id === 'actor-s1' || id === 'actor-s2' || id === 's1-portal' || id === 's2-portal' || id === 'actor-storage' ? 1 : 0.22;
+    if (focusStage === 3) return id === 's1-portal' || id === 's2-portal' || id === 'stu-stusess' || id === 'stusess-portal' || id === 'portal-submit' ? 1 : 0.25;
+    if (focusStage === 5) return id === 'actor-storage' ? 1 : 0.22;
+    return 1;
+  };
+
+  const statusGlyph = (tone: 'ok' | 'bad' | 'unk' | 'warn') =>
+    tone === 'ok' ? (
+      <Check className="h-3.5 w-3.5 shrink-0 text-blocked-stroke" strokeWidth={2.4} />
+    ) : tone === 'bad' ? (
+      <X className="h-3.5 w-3.5 shrink-0 text-active-stroke" strokeWidth={2.4} />
+    ) : tone === 'warn' ? (
+      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-active-stroke" strokeWidth={2.2} />
+    ) : (
+      <HelpCircle className="h-3.5 w-3.5 shrink-0 text-unverified-stroke" strokeWidth={2} />
+    );
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {/* Visual 3-App Status Strip — instant glance summary (zero sentence bloat!) */}
+      <div className="grid shrink-0 grid-cols-3 divide-x divide-border border-b border-border bg-[#f8f8f6] text-[12px]">
+        <button
+          type="button"
+          onClick={() => setSelectedId('email')}
+          className={cn(
+            'flex items-center justify-between gap-2 px-3 py-1.5 text-left transition-colors hover:bg-white sm:px-4',
+            focusStage === 2 && 'bg-white'
+          )}
+        >
+          <span className="flex min-w-0 items-center gap-1.5 font-medium text-ink">
+            <Mail className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.7} />
+            <span className="truncate">Email</span>
+          </span>
+          <span className={cn('inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold tabular-nums', STATUS_INK[emailTone])}>
+            {statusGlyph(emailTone)}
+            {calmMode || scenario.ground_truth === 'normal' ? '200' : state.apps.email.http_status}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSelectedId('exam_portal')}
+          className={cn(
+            'flex items-center justify-between gap-2 px-3 py-1.5 text-left transition-colors hover:bg-white sm:px-4',
+            (focusStage === 1 || focusStage === 2) && 'bg-white ring-1 ring-inset ring-active-stroke/40'
+          )}
+        >
+          <span className="flex min-w-0 items-center gap-1.5 font-medium text-ink">
+            <KeyRound className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.7} />
+            <span className="truncate">Exam</span>
+          </span>
+          <span
+            className={cn(
+              'inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold tabular-nums',
+              portalTone === 'warn' ? 'text-active-text' : STATUS_INK[portalTone]
+            )}
+          >
+            {statusGlyph(portalTone)}
+            {portalStatusBadge === 'sid' ? '401' : portalStatusBadge === 'JWT' ? '200' : portalStatusBadge}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSelectedId('storage')}
+          className={cn(
+            'flex items-center justify-between gap-2 px-3 py-1.5 text-left transition-colors hover:bg-white sm:px-4',
+            focusStage === 5 && 'bg-white ring-1 ring-inset ring-unverified-stroke/50'
+          )}
+        >
+          <span className="flex min-w-0 items-center gap-1.5 font-medium text-ink">
+            <Database className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.7} />
+            <span className="truncate">Storage</span>
+          </span>
+          <span className={cn('inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold tabular-nums', STATUS_INK[storageTone])}>
+            {statusGlyph(storageTone)}
+            {calmMode || scenario.ground_truth === 'normal' ? '200' : state.apps.file_storage.http_status}
+          </span>
+        </button>
+      </div>
+
       {/* Mobile / Narrow vertical flow view (zero horizontal clipping!) */}
       <div className="flex flex-col gap-4 bg-white px-3 py-3 md:hidden" aria-label="Mobile access graph">
         <div className="flex flex-col gap-2">
@@ -521,24 +663,25 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
           <button
             type="button"
             onClick={() => setSelectedId('actor')}
-            className={mobileCardClass(actorTone, selectedId === 'actor')}
+            className={cn(mobileCardClass(actorTone, selectedId === 'actor'), focusClass('actor'))}
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[12.5px] font-semibold text-ink">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
+                <UserX className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.7} />
                 {scenario.actor_role === 'officer' ? 'Officer' : 'Faculty'} {scenario.actor_id}
               </span>
               <span className={cn('font-mono text-[11px] font-semibold', STATUS_INK[actorTone])}>
                 {calmMode ? 'ON' : state.actor_disabled ? 'OFF' : 'FLAG'}
               </span>
             </div>
-            <div className="mt-0.5 text-[11px] text-ink-muted">Central campus IdP</div>
+            <div className="mt-0.5 text-[11px] text-ink-muted">Central IdP</div>
           </button>
 
           <div className="ml-3 flex flex-col gap-2 border-l-2 border-border pl-3">
             <button
               type="button"
               onClick={() => setSelectedId('email')}
-              className={mobileCardClass(emailTone, selectedId === 'email')}
+              className={cn(mobileCardClass(emailTone, selectedId === 'email'), focusClass('email'))}
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[12.5px] font-semibold text-ink">Email</span>
@@ -553,8 +696,9 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
 
             <button
               type="button"
+              data-tour="s1-mob"
               onClick={() => setSelectedId('s1')}
-              className={mobileCardClass(s1Tone, selectedId === 's1')}
+              className={cn(mobileCardClass(s1Tone, selectedId === 's1'), focusClass('s1'))}
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[12.5px] font-semibold text-ink">
@@ -579,7 +723,7 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
               <button
                 type="button"
                 onClick={() => setSelectedId('s2')}
-                className={mobileCardClass(s2Tone, selectedId === 's2')}
+                className={cn(mobileCardClass(s2Tone, selectedId === 's2'), focusClass('s2'))}
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-[12.5px] font-semibold text-ink">
@@ -601,8 +745,9 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
 
             <button
               type="button"
+              data-tour="storage-mob"
               onClick={() => setSelectedId('storage')}
-              className={mobileCardClass(storageTone, selectedId === 'storage')}
+              className={cn(mobileCardClass(storageTone, selectedId === 'storage'), focusClass('storage'))}
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[12.5px] font-semibold text-ink">File Storage</span>
@@ -619,8 +764,9 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
           <div className="grid grid-cols-[1.4fr_1fr] gap-2">
             <button
               type="button"
+              data-tour="portal-mob"
               onClick={() => setSelectedId('exam_portal')}
-              className={mobileCardClass(portalTone, selectedId === 'exam_portal')}
+              className={cn(mobileCardClass(portalTone, selectedId === 'exam_portal'), focusClass('portal'))}
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[12.5px] font-semibold text-ink">Exam Portal</span>
@@ -634,7 +780,7 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
             <button
               type="button"
               onClick={() => setSelectedId('exp')}
-              className={mobileCardClass(exportTone, selectedId === 'exp')}
+              className={cn(mobileCardClass(exportTone, selectedId === 'exp'), focusClass('exp'))}
             >
               <div className="text-[12.5px] font-semibold text-ink">Export</div>
               <div className="mt-0.5 font-mono text-[11px] text-ink-muted tabular-nums">
@@ -651,8 +797,9 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
+              data-tour="students-mob"
               onClick={() => setSelectedId('students')}
-              className={mobileCardClass(studentTone, selectedId === 'students')}
+              className={cn(mobileCardClass(studentTone, selectedId === 'students'), focusClass('students'))}
             >
               <div className="text-[12px] font-semibold text-ink">50 Students</div>
               <div className={cn('mt-0.5 font-mono text-[11px] font-semibold tabular-nums', STATUS_INK[studentTone])}>
@@ -662,7 +809,7 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
             <button
               type="button"
               onClick={() => setSelectedId('stusess')}
-              className={mobileCardClass(studentTone, selectedId === 'stusess')}
+              className={cn(mobileCardClass(studentTone, selectedId === 'stusess'), focusClass('stusess'))}
             >
               <div className="text-[12px] font-semibold text-ink">Sessions</div>
               <div className="mt-0.5 text-[11px] text-ink-muted">Submit only</div>
@@ -670,9 +817,12 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
             <button
               type="button"
               onClick={() => setSelectedId('sub')}
-              className={mobileCardClass(studentTone, selectedId === 'sub')}
+              className={cn(mobileCardClass(studentTone, selectedId === 'sub'), focusClass('sub'))}
             >
-              <div className="text-[12px] font-semibold text-ink">Submit</div>
+              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
+              <Send className="h-3 w-3 shrink-0 text-ink-muted" strokeWidth={1.7} />
+              Submit
+            </div>
               <div className={cn('mt-0.5 font-mono text-[11px] font-semibold tabular-nums', STATUS_INK[studentTone])}>
                 {studentsAffected ? '0/50' : '50/50'}
               </div>
@@ -718,13 +868,14 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
                 d={edge.d}
                 fill="none"
                 stroke={edge.color}
-                strokeWidth={edge.leakFlow ? '1.9' : '1.5'}
+                strokeWidth={edge.leakFlow ? '2.2' : '1.5'}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeDasharray={edge.dashed ? '5 4' : undefined}
                 markerEnd={`url(#${edge.marker})`}
+                style={{ opacity: edgeOpacity(edge.id) }}
                 className={cn(
-                  'transition-colors duration-200',
+                  'transition-all duration-200',
                   edge.leakFlow && 'edge-leak-flow'
                 )}
               />
@@ -758,36 +909,47 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && setSelectedId('actor')}
-            className={cn(nodeClass(actorTone, selectedId === 'actor'), 'left-[8px] top-[154px] w-[160px]')}
+            className={cn(nodeClass(actorTone, selectedId === 'actor'), focusClass('actor'), 'left-[8px] top-[154px] w-[160px]')}
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[12.5px] font-semibold text-ink">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
+                <UserX className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.7} />
                 {scenario.actor_role === 'officer' ? 'Officer' : 'Faculty'} {scenario.actor_id}
               </span>
               <span className={cn('font-mono text-[11px] font-semibold', STATUS_INK[actorTone])}>
                 {calmMode ? 'ON' : state.actor_disabled ? 'OFF' : 'FLAG'}
               </span>
             </div>
-            <div className="mt-0.5 text-[11px] text-ink-muted">Central campus IdP</div>
+            <div className="mt-0.5 text-[11px] text-ink-muted">Central IdP</div>
           </div>
 
           {/* 50 Students */}
           <div
             ref={setRef('students')}
+            data-tour="students"
             onClick={() => setSelectedId('students')}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && setSelectedId('students')}
-            className={cn(nodeClass(studentTone, selectedId === 'students'), 'left-[8px] top-[388px] w-[160px]')}
+            className={cn(nodeClass(studentTone, selectedId === 'students'), focusClass('students'), 'left-[8px] top-[388px] w-[160px]')}
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[12.5px] font-semibold text-ink">50 Students</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
+                <Users className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.7} />
+                50 Students
+              </span>
               <span className={cn('font-mono text-[11px] font-semibold tabular-nums', STATUS_INK[studentTone])}>
                 {studentsAffected ? '0/50' : '50/50'}
               </span>
             </div>
-            <div className="mt-0.5 text-[11px] text-ink-muted">
-              {studentsAffected ? 'Exam halted' : 'Submitting live'}
+            <div className="mt-1.5 h-[3px] w-full overflow-hidden bg-[#e3e3de]">
+              <div
+                className={cn(
+                  'h-full transition-all duration-300',
+                  studentsAffected ? 'bg-active-stroke' : 'bg-blocked-stroke'
+                )}
+                style={{ width: studentsAffected ? '0%' : '100%' }}
+              />
             </div>
           </div>
 
@@ -798,10 +960,13 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && setSelectedId('email')}
-            className={cn(nodeClass(emailTone, selectedId === 'email'), 'left-[214px] top-[18px] w-[178px]')}
+            className={cn(nodeClass(emailTone, selectedId === 'email'), focusClass('email'), 'left-[214px] top-[18px] w-[178px]')}
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[12.5px] font-semibold text-ink">Email</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
+                <Mail className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.7} />
+                Email
+              </span>
               <span className={cn('font-mono text-[11px] font-semibold tabular-nums', STATUS_INK[emailTone])}>
                 {calmMode || scenario.ground_truth === 'normal'
                   ? '200'
@@ -810,7 +975,7 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
             </div>
             <div className="mt-0.5 text-[11px] text-ink-muted">
               {calmMode || scenario.ground_truth === 'normal'
-                ? 'Live check · OK'
+                ? 'Live check'
                 : pathStatusLabel(emailStatus)}
             </div>
           </div>
@@ -818,18 +983,21 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
           {/* Session 1 */}
           <div
             ref={setRef('s1')}
+            data-tour="s1"
             onClick={() => setSelectedId('s1')}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && setSelectedId('s1')}
             className={cn(
               nodeClass(s1Tone, selectedId === 's1'),
+              focusClass('s1'),
               'left-[214px] w-[178px]',
               hasTwoSessions ? 'top-[128px]' : 'top-[168px]'
             )}
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[12.5px] font-semibold text-ink">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
+                <Laptop className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.7} />
                 {primarySession?.device_ref ?? 'D2'} · {primarySession?.session_ref ?? 'S8'}
               </span>
               <span
@@ -847,9 +1015,20 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
                       : primarySession?.http_status ?? 200}
               </span>
             </div>
-            <div className="mt-0.5 text-[11px] text-ink-muted">
-              {primarySession?.device_known ? 'Known device' : 'Unseen device (R2)'}
-            </div>
+            {!calmMode && scenario.bytes_5m_mb > 100 && s1Status === 'still_active' ? (
+              <div className="mt-1.5 flex items-center gap-1.5">
+                <div className="h-[3px] flex-1 overflow-hidden bg-[#e3e3de]">
+                  <div className="h-full w-full bg-active-stroke" />
+                </div>
+                <span className="font-mono text-[10px] font-semibold text-active-text tabular-nums">
+                  {scenario.bytes_5m_mb}MB
+                </span>
+              </div>
+            ) : (
+              <div className="mt-0.5 text-[11px] text-ink-muted">
+                {primarySession?.device_known ? 'Known device' : 'Unseen (R2)'}
+              </div>
+            )}
           </div>
 
           {/* Session 2 */}
@@ -860,10 +1039,11 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
               role="button"
               tabIndex={0}
               onKeyDown={(e) => e.key === 'Enter' && setSelectedId('s2')}
-              className={cn(nodeClass(s2Tone, selectedId === 's2'), 'left-[214px] top-[204px] w-[178px]')}
+              className={cn(nodeClass(s2Tone, selectedId === 's2'), focusClass('s2'), 'left-[214px] top-[204px] w-[178px]')}
             >
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[12.5px] font-semibold text-ink">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
+                  <Smartphone className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.7} />
                   {secondarySession.device_ref} · {secondarySession.session_ref}
                 </span>
                 <span
@@ -888,14 +1068,18 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
           {/* File Storage */}
           <div
             ref={setRef('storage')}
+            data-tour="storage"
             onClick={() => setSelectedId('storage')}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && setSelectedId('storage')}
-            className={cn(nodeClass(storageTone, selectedId === 'storage'), 'left-[214px] top-[284px] w-[178px]')}
+            className={cn(nodeClass(storageTone, selectedId === 'storage'), focusClass('storage'), 'left-[214px] top-[284px] w-[178px]')}
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[12.5px] font-semibold text-ink">File Storage</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
+                <Database className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.7} />
+                File Storage
+              </span>
               <span className={cn('font-mono text-[11px] font-semibold tabular-nums', STATUS_INK[storageTone])}>
                 {calmMode || scenario.ground_truth === 'normal'
                   ? '200'
@@ -916,7 +1100,7 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && setSelectedId('stusess')}
-            className={cn(nodeClass(studentTone, selectedId === 'stusess'), 'left-[214px] top-[388px] w-[178px]')}
+            className={cn(nodeClass(studentTone, selectedId === 'stusess'), focusClass('stusess'), 'left-[214px] top-[388px] w-[178px]')}
           >
             <div className="text-[12.5px] font-semibold text-ink">Student Sessions</div>
             <div className="mt-0.5 text-[11px] text-ink-muted">50 submit-only grants</div>
@@ -925,14 +1109,18 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
           {/* Exam Portal */}
           <div
             ref={setRef('portal')}
+            data-tour="portal"
             onClick={() => setSelectedId('exam_portal')}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && setSelectedId('exam_portal')}
-            className={cn(nodeClass(portalTone, selectedId === 'exam_portal'), 'left-[456px] top-[166px] w-[160px]')}
+            className={cn(nodeClass(portalTone, selectedId === 'exam_portal'), focusClass('portal'), 'left-[456px] top-[166px] w-[160px]')}
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[12.5px] font-semibold text-ink">Exam Portal</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
+                <KeyRound className="h-3.5 w-3.5 shrink-0 text-ink-muted" strokeWidth={1.7} />
+                Exam Portal
+              </span>
               <span className={cn('font-mono text-[11px] font-semibold tabular-nums', STATUS_INK[portalTone])}>
                 {studentsAffected
                   ? '503'
@@ -972,10 +1160,14 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
                     : 'bad',
                 selectedId === 'exp'
               ),
+              focusClass('exp'),
               'left-[656px] top-[132px] w-[114px]'
             )}
           >
-            <div className="text-[12px] font-semibold text-ink">Export</div>
+            <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
+              <Download className="h-3 w-3 shrink-0 text-ink-muted" strokeWidth={1.7} />
+              Export
+            </div>
             <div className="mt-0.5 font-mono text-[11px] text-ink-muted tabular-nums">
               {facultyExportBlocked ? '0/10 fac' : 'faculty'}
             </div>
@@ -988,9 +1180,12 @@ export function AccessGraph({ state, previewActionId, calmMode = false }: Access
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && setSelectedId('sub')}
-            className={cn(nodeClass(studentTone, selectedId === 'sub'), 'left-[656px] top-[236px] w-[114px]')}
+            className={cn(nodeClass(studentTone, selectedId === 'sub'), focusClass('sub'), 'left-[656px] top-[236px] w-[114px]')}
           >
-            <div className="text-[12px] font-semibold text-ink">Submit</div>
+            <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
+              <Send className="h-3 w-3 shrink-0 text-ink-muted" strokeWidth={1.7} />
+              Submit
+            </div>
             <div className="mt-0.5 font-mono text-[11px] text-ink-muted tabular-nums">
               {studentsAffected ? '0/50' : '50/50'}
             </div>

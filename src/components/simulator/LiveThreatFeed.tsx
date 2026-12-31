@@ -8,7 +8,7 @@ import type { PlaybookStage } from './IncidentPlaybookBar';
 export interface FeedEntry {
   id: string;
   time: string;
-  actor: 'SYSTEM' | 'ALERT' | 'ACTION' | 'VERIFY';
+  actor: 'SYSTEM' | 'ALERT' | 'ACTION' | 'PLAN' | 'VERIFY';
   message: string;
   code: string;
   tone: 'ok' | 'bad' | 'warn' | 'unk' | 'cobalt';
@@ -20,7 +20,7 @@ export function buildFlagshipFeed(stage: PlaybookStage): FeedEntry[] {
       id: 'f0',
       time: '03:29:48Z',
       actor: 'SYSTEM',
-      message: 'Exam running normally — 50/50 students submitting, 10/10 faculty active.',
+      message: 'Exam normal · 50/50 submitting',
       code: '200 OK',
       tone: 'ok',
     },
@@ -30,8 +30,8 @@ export function buildFlagshipFeed(stage: PlaybookStage): FeedEntry[] {
       id: 'f1',
       time: '03:30:00Z',
       actor: 'ALERT',
-      message: 'F17 exported 4 classes (120 MB in 5 min) from unseen device D2 (R2 + R3 + R4).',
-      code: 'EVT-128',
+      message: 'F17: 4 classes (120 MB) on unseen D2',
+      code: 'R2+R3+R4',
       tone: 'bad',
     });
   }
@@ -40,16 +40,16 @@ export function buildFlagshipFeed(stage: PlaybookStage): FeedEntry[] {
       id: 'f2a',
       time: '03:30:02Z',
       actor: 'ACTION',
-      message: 'IT disabled F17 centrally and sent logout requests to Email, Exam Portal, and File Storage.',
-      code: 'LOGOUT 200',
+      message: 'F17 disabled · logout sent (3 apps)',
+      code: 'LOGOUT',
       tone: 'warn',
     });
     entries.unshift({
       id: 'f2b',
       time: '03:30:03Z',
       actor: 'VERIFY',
-      message: 'Email blocked (401). Exam Portal STILL OPEN on S8 & S9 (200). File Storage timed out (503).',
-      code: '1/3 BLOCKED',
+      message: 'Email 401 · Exam 200 · Storage 503',
+      code: '1/3 OK',
       tone: 'bad',
     });
   }
@@ -57,9 +57,9 @@ export function buildFlagshipFeed(stage: PlaybookStage): FeedEntry[] {
     entries.unshift({
       id: 'f3',
       time: '03:30:08Z',
-      actor: 'ACTION',
-      message: 'File Storage re-checked (401). Planner compared 6 responses — targeted revoke preserves 50/50.',
-      code: 'PLANNED',
+      actor: 'PLAN',
+      message: 'Storage 401 · 6 options ready',
+      code: 'COMPARE',
       tone: 'cobalt',
     });
   }
@@ -68,7 +68,7 @@ export function buildFlagshipFeed(stage: PlaybookStage): FeedEntry[] {
       id: 'f4',
       time: '03:30:14Z',
       actor: 'VERIFY',
-      message: 'IT-Admin-01 approved targeted revocation (sid fix). S8 & S9 blocked (401); 50/50 safe.',
+      message: 'S8 & S9 revoked (401) · 50/50 safe',
       code: '3/3 SAFE',
       tone: 'ok',
     });
@@ -78,7 +78,7 @@ export function buildFlagshipFeed(stage: PlaybookStage): FeedEntry[] {
       id: 'f5',
       time: '03:30:22Z',
       actor: 'ALERT',
-      message: 'File Storage returned 503 timeout. Incident reopened — missing reply is not a block.',
+      message: 'Storage 503 · reopened',
       code: '2/3 OPEN',
       tone: 'unk',
     });
@@ -95,7 +95,8 @@ const CODE_INK: Record<FeedEntry['tone'], string> = {
 };
 
 export function LiveThreatFeed({ entries }: { entries: FeedEntry[] }) {
-  const [collapsed, setCollapsed] = useState(false);
+  // Collapsed by default so the dashboard leads with visual focus, not raw logs
+  const [collapsed, setCollapsed] = useState(true);
 
   return (
     <div className="shrink-0 border-t border-border bg-[#f8f8f6]">
@@ -106,7 +107,7 @@ export function LiveThreatFeed({ entries }: { entries: FeedEntry[] }) {
       >
         <div className="flex items-center gap-2">
           <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-ink">
-            Activity
+            Activity log
           </span>
           <span className="font-mono text-[11px] text-ink-muted tabular-nums">
             {entries.length}
@@ -115,11 +116,11 @@ export function LiveThreatFeed({ entries }: { entries: FeedEntry[] }) {
         <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted">
           {collapsed ? (
             <>
-              Expand <ChevronUp className="h-3.5 w-3.5" />
+              Show logs <ChevronUp className="h-3.5 w-3.5" />
             </>
           ) : (
             <>
-              Collapse <ChevronDown className="h-3.5 w-3.5" />
+              Hide logs <ChevronDown className="h-3.5 w-3.5" />
             </>
           )}
         </span>

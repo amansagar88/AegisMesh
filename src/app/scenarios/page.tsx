@@ -56,11 +56,10 @@ export default function ScenariosPage() {
         <div className="flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h1 className="text-[24px] font-bold tracking-[-0.03em] text-ink sm:text-[28px]">
-              Ten scenarios to run
+              10 Test Scenarios
             </h1>
-            <p className="mt-1 max-w-[66ch] text-[13.5px] text-ink-secondary">
-              Reset to the same state before each comparison. In Round 2, an independent
-              async test script serves as ground truth rather than the dashboard itself.
+            <p className="mt-0.5 text-[13px] text-ink-secondary">
+              Same reset state before each run · click any row to launch.
             </p>
           </div>
           <div className="w-full overflow-x-auto sm:w-auto">

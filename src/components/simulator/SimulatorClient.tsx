@@ -38,6 +38,10 @@ import {
   buildFlagshipFeed,
 } from './LiveThreatFeed';
 import {
+  FLAGSHIP_TOUR_STEPS,
+  GuidedTourOverlay,
+} from './GuidedTourOverlay';
+import {
   SCENARIOS,
   createInitialState,
   getScenarioById,
@@ -66,7 +70,13 @@ export function SimulatorClient() {
   const [activeTab, setActiveTab] = useState<'graph' | 'evidence' | 'students' | 'script'>(
     'graph'
   );
-  const [autoPlaying, setAutoPlaying] = useState(false);
+  // Manual spotlight tour (never auto-advances — "next next krke chize aaye, khud na krde")
+  const [tourActive, setTourActive] = useState<boolean>(
+    initialScenario === 's6' && (!initialBeat || searchParams.get('tour') === '1')
+  );
+  const [tourStepIndex, setTourStepIndex] = useState<number>(
+    initialBeat ? Math.min(FLAGSHIP_TOUR_STEPS.length - 1, initialBeat) : 0
+  );
   const [isVerifying, setIsVerifying] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -90,6 +100,8 @@ export function SimulatorClient() {
       const b = Number(searchParams.get('beat'));
       const hasBeat = Number.isFinite(b) && b >= 1;
       setCalmMode(paramScenario === 's6' && !hasBeat);
+      setTourActive(paramScenario === 's6' && searchParams.get('tour') === '1');
+      setTourStepIndex(0);
       dispatch({
         type: 'LOAD_SCENARIO',
         scenario_id: paramScenario,
@@ -99,30 +111,27 @@ export function SimulatorClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
-  // Auto-play beats (~3.5s per stage, pausable)
-  useEffect(() => {
-    if (!autoPlaying) return;
-    const id = setInterval(() => {
-      if (isFlagship && calmMode) {
-        setCalmMode(false);
-        setPreviewEnabled(false);
-        dispatch({ type: 'SET_BEAT', beat: 1 });
-        return;
-      }
-      if (state.current_beat >= scenario.beats.length) {
-        setAutoPlaying(false);
-      } else {
-        const nextBeat = state.current_beat + 1;
-        setPreviewEnabled(nextBeat === 3);
-        dispatch({ type: 'SET_BEAT', beat: nextBeat });
-      }
-    }, 3500);
-    return () => clearInterval(id);
-  }, [autoPlaying, calmMode, isFlagship, state.current_beat, scenario.beats.length]);
+  function handleTourStepChange(nextIndex: number) {
+    const targetStep = FLAGSHIP_TOUR_STEPS[nextIndex];
+    if (!targetStep) return;
+    setActiveTab('graph');
+    setTourStepIndex(nextIndex);
+    jumpToStage(targetStep.stage);
+  }
+
+  function handleToggleTour() {
+    if (!isFlagship) return;
+    if (tourActive) {
+      setTourActive(false);
+      return;
+    }
+    setActiveTab('graph');
+    setTourStepIndex(playbookStage);
+    setTourActive(true);
+  }
 
   function jumpToStage(stage: PlaybookStage) {
     if (stage === 0) {
-      setAutoPlaying(false);
       setCalmMode(true);
       setPreviewEnabled(false);
       dispatch({ type: 'RESET_SCENARIO' });
@@ -264,7 +273,8 @@ export function SimulatorClient() {
         value={state.scenario_id}
         onValueChange={(val) => {
           if (!val) return;
-          setAutoPlaying(false);
+          setTourActive(false);
+          setTourStepIndex(0);
           setCalmMode(val === 's6');
           setPreviewEnabled(val !== 's6');
           dispatch({ type: 'LOAD_SCENARIO', scenario_id: val });
@@ -321,13 +331,14 @@ export function SimulatorClient() {
         variant="outline"
         size="sm"
         onClick={() => {
-          setAutoPlaying(false);
+          setTourActive(false);
+          setTourStepIndex(0);
           setCalmMode(scenario.id === 's6');
           dispatch({ type: 'RESET_SCENARIO' });
           toast.info(
             scenario.id === 's6'
-              ? 'Reset to calm exam day — click Trigger Threat Event to start'
-              : 'Scenario reset to initial JSON fixture'
+              ? 'Reset to calm exam day'
+              : 'Scenario reset'
           );
         }}
         className="h-8 w-8 shrink-0 gap-1 rounded-[4px] px-0 text-[12px] sm:w-auto sm:px-2.5"
@@ -344,6 +355,7 @@ export function SimulatorClient() {
               type="button"
               variant="outline"
               size="sm"
+              data-tour="plan-btn"
               className="h-8 shrink-0 gap-1 rounded-[4px] px-2 text-[12px] font-medium sm:gap-1.5 sm:px-2.5 xl:hidden"
             >
               <PanelRightOpen className="h-3.5 w-3.5" />
@@ -388,9 +400,9 @@ export function SimulatorClient() {
         <IncidentPlaybookBar
           stage={playbookStage}
           isFlagship={isFlagship}
-          autoRunning={autoPlaying}
+          tourActive={tourActive}
           onPrimaryAction={handlePrimaryPlaybookAction}
-          onToggleAutoRun={() => setAutoPlaying((v) => !v)}
+          onToggleTour={handleToggleTour}
         />
 
         {/* Compact mobile step jumper (replaces desktop top-bar stepper < md) */}
@@ -436,33 +448,35 @@ export function SimulatorClient() {
                   <TabsList variant="line" className="h-9 flex-nowrap gap-4 rounded-none border-0 bg-transparent p-0 sm:gap-5">
                     <TabsTrigger
                       value="graph"
-                      className="h-9 shrink-0 rounded-none border-0 border-b-2 border-transparent px-0 text-[12.5px] font-medium text-ink-muted shadow-none after:hidden data-active:border-cobalt data-active:bg-transparent data-active:font-semibold data-active:text-ink data-active:shadow-none"
+                      className="h-9 shrink-0 rounded-none border-0 px-0 text-[12.5px] font-medium text-ink-muted shadow-none after:bottom-0 after:h-[2px] after:bg-cobalt data-active:bg-transparent data-active:font-semibold data-active:text-ink data-active:shadow-none data-active:after:opacity-100"
                     >
                       Access Graph
                     </TabsTrigger>
                     <TabsTrigger
                       value="evidence"
-                      className="h-9 shrink-0 rounded-none border-0 border-b-2 border-transparent px-0 text-[12.5px] font-medium text-ink-muted shadow-none after:hidden data-active:border-cobalt data-active:bg-transparent data-active:font-semibold data-active:text-ink data-active:shadow-none"
+                      className="h-9 shrink-0 rounded-none border-0 px-0 text-[12.5px] font-medium text-ink-muted shadow-none after:bottom-0 after:h-[2px] after:bg-cobalt data-active:bg-transparent data-active:font-semibold data-active:text-ink data-active:shadow-none data-active:after:opacity-100"
                     >
                       Evidence &amp; Logs
                     </TabsTrigger>
                     <TabsTrigger
                       value="students"
-                      className="h-9 shrink-0 rounded-none border-0 border-b-2 border-transparent px-0 text-[12.5px] font-medium text-ink-muted shadow-none after:hidden data-active:border-cobalt data-active:bg-transparent data-active:font-semibold data-active:text-ink data-active:shadow-none"
+                      className="h-9 shrink-0 rounded-none border-0 px-0 text-[12.5px] font-medium text-ink-muted shadow-none after:bottom-0 after:h-[2px] after:bg-cobalt data-active:bg-transparent data-active:font-semibold data-active:text-ink data-active:shadow-none data-active:after:opacity-100"
                     >
                       50 Students
                     </TabsTrigger>
                     <TabsTrigger
                       value="script"
-                      className="h-9 shrink-0 rounded-none border-0 border-b-2 border-transparent px-0 text-[12.5px] font-medium text-ink-muted shadow-none after:hidden data-active:border-cobalt data-active:bg-transparent data-active:font-semibold data-active:text-ink data-active:shadow-none"
+                      className="h-9 shrink-0 rounded-none border-0 px-0 text-[12.5px] font-medium text-ink-muted shadow-none after:bottom-0 after:h-[2px] after:bg-cobalt data-active:bg-transparent data-active:font-semibold data-active:text-ink data-active:shadow-none data-active:after:opacity-100"
                     >
                       90s Script
                     </TabsTrigger>
                   </TabsList>
                 </div>
-                <StatusTag tone={stateMeta.tone} className="self-start sm:self-auto">
-                  {stateMeta.label}
-                </StatusTag>
+                <span data-tour="status-tag" className="self-start sm:self-auto">
+                  <StatusTag tone={stateMeta.tone}>
+                    {stateMeta.label}
+                  </StatusTag>
+                </span>
               </div>
 
               {!isFlagship && state.status_banner ? (
@@ -487,6 +501,7 @@ export function SimulatorClient() {
                   state={state}
                   previewActionId={calmMode || !previewEnabled ? null : state.selected_action_id}
                   calmMode={calmMode}
+                  focusStage={isFlagship ? playbookStage : undefined}
                 />
                 {isFlagship ? (
                   <LiveThreatFeed entries={buildFlagshipFeed(playbookStage)} />
@@ -504,9 +519,11 @@ export function SimulatorClient() {
               <TabsContent value="script" className="mt-0 min-h-0 flex-1 overflow-auto bg-[#f8f8f6] p-4">
                 <ScriptPanel
                   state={state}
-                  autoPlaying={autoPlaying}
-                  onSelectBeat={(beat) => dispatch({ type: 'SET_BEAT', beat })}
-                  onToggleAutoPlay={() => setAutoPlaying((v) => !v)}
+                  onSelectBeat={(beat) => {
+                    setCalmMode(false);
+                    setPreviewEnabled(beat >= 3);
+                    dispatch({ type: 'SET_BEAT', beat });
+                  }}
                 />
               </TabsContent>
             </Tabs>
@@ -539,6 +556,14 @@ export function SimulatorClient() {
           </div>
         </div>
       </div>
+
+      <GuidedTourOverlay
+        active={isFlagship && tourActive}
+        stepIndex={tourStepIndex}
+        onStepChange={handleTourStepChange}
+        onClose={() => setTourActive(false)}
+        onReplay={() => handleTourStepChange(0)}
+      />
     </AppShell>
   );
 }

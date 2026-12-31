@@ -69,6 +69,7 @@ export function ContainmentDrawer({
 
   return (
     <aside
+      data-tour="containment-panel"
       className={cn(
         'flex h-full min-h-0 w-full shrink-0 flex-col bg-[#f8f8f6] xl:w-[320px] xl:border-l xl:border-border',
         className
@@ -128,19 +129,16 @@ export function ContainmentDrawer({
 
       {/* Scrollable interior — hairline lists instead of nested bordered boxes */}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <div className="border-b border-border px-4 py-2.5 text-[12px] leading-[1.4] text-ink-secondary">
+        <div className="border-b border-border px-4 py-2 text-[12px] leading-[1.35] text-ink-secondary">
           {isNonIncident ? (
             <>
               <strong className="text-partial-text">No action needed. </strong>
               {scenario.ground_truth === 'review_only'
-                ? 'New device alone (R2) is review-only.'
-                : 'Activity is within role baseline.'}
+                ? 'R2 alone is review-only.'
+                : 'Within baseline.'}
             </>
           ) : (
-            <>
-              <strong className={verdictInk}>{impact.verdict_title}. </strong>
-              {impact.verdict_detail}
-            </>
+            <strong className={verdictInk}>{impact.verdict_title}</strong>
           )}
         </div>
 
@@ -152,12 +150,20 @@ export function ContainmentDrawer({
         >
           {CONTAINMENT_ACTIONS.map((action) => {
             const selected = state.selected_action_id === action.id;
+            const predicted = computePredictedImpact(state, action.id);
+            const stuPct = Math.round((predicted.students_safe / 50) * 100);
             const metaColor =
               action.verdict === 'recommended'
                 ? 'text-blocked-text'
                 : action.verdict === 'rejected'
                   ? 'text-active-text'
                   : 'text-partial-text';
+            const barColor =
+              predicted.students_safe === 0
+                ? 'bg-active-stroke'
+                : action.verdict === 'recommended'
+                  ? 'bg-blocked-stroke'
+                  : 'bg-partial-stroke';
             return (
               <button
                 key={action.id}
@@ -166,24 +172,37 @@ export function ContainmentDrawer({
                 aria-checked={selected}
                 onClick={() => onSelectAction(action.id)}
                 className={cn(
-                  'flex w-full items-center gap-2.5 px-4 py-2 text-left text-[12px] transition-colors',
+                  'flex w-full flex-col gap-1 px-4 py-2 text-left text-[12px] transition-colors',
                   selected ? 'bg-[#f0f3fa]' : 'hover:bg-[#f8f8f6]'
                 )}
               >
-                <span
-                  className={cn(
-                    'grid h-[13px] w-[13px] shrink-0 place-items-center rounded-full border-[1.5px]',
-                    selected ? 'border-cobalt' : 'border-zinc-400'
-                  )}
-                >
-                  {selected ? <span className="h-[5px] w-[5px] rounded-full bg-cobalt" /> : null}
-                </span>
-                <span className={cn('min-w-0 flex-1 truncate text-ink', selected && 'font-semibold')}>
-                  {action.label}
-                </span>
-                <span className={cn('shrink-0 font-mono text-[11px] font-medium tabular-nums', metaColor)}>
-                  {action.badge_text}
-                </span>
+                <div className="flex w-full items-center gap-2.5">
+                  <span
+                    className={cn(
+                      'grid h-[13px] w-[13px] shrink-0 place-items-center rounded-full border-[1.5px]',
+                      selected ? 'border-cobalt' : 'border-zinc-400'
+                    )}
+                  >
+                    {selected ? <span className="h-[5px] w-[5px] rounded-full bg-cobalt" /> : null}
+                  </span>
+                  <span className={cn('min-w-0 flex-1 truncate text-ink', selected && 'font-semibold')}>
+                    {action.label}
+                  </span>
+                  <span className={cn('shrink-0 font-mono text-[11px] font-medium tabular-nums', metaColor)}>
+                    {action.badge_text}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 pl-[23px]">
+                  <div className="h-[3px] flex-1 overflow-hidden bg-[#e3e3de]">
+                    <div
+                      className={cn('h-full transition-all duration-200', barColor)}
+                      style={{ width: `${stuPct}%` }}
+                    />
+                  </div>
+                  <span className="font-mono text-[11px] text-ink-muted tabular-nums">
+                    {predicted.students_safe}/50
+                  </span>
+                </div>
               </button>
             );
           })}

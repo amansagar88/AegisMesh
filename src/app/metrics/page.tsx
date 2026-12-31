@@ -61,12 +61,10 @@ export default function MetricsPage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-[24px] font-bold tracking-[-0.03em] text-ink sm:text-[28px]">
-              Measure, do not assume
+              Strategy A vs B vs C
             </h1>
-            <p className="mt-1 max-w-[65ch] text-[13.5px] text-ink-secondary">
-              Comparing Strategy A (disable central account only), B (disable + request app
-              logout), and C (AegisMesh verification, response comparison, and targeted
-              follow-up).
+            <p className="mt-0.5 text-[13px] text-ink-secondary">
+              Disable only vs logout vs verified targeted revoke.
             </p>
           </div>
           <StatusTag tone="warn" icon>
@@ -74,38 +72,47 @@ export default function MetricsPage() {
           </StatusTag>
         </div>
 
-        <div className="rounded-[6px] border border-partial-border bg-partial-bg px-3.5 py-2.5 text-[12px] text-partial-text">
+        <div className="rounded-[4px] border border-partial-border bg-partial-bg px-3.5 py-2 text-[12px] text-partial-text">
           {active.note}
         </div>
 
-        {/* 3 Strategy Summaries */}
+        {/* Visual Grouped Bar Comparison (zero walls of text) */}
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div className="rounded-[4px] border border-border bg-card p-4">
-            <div className="font-mono text-[11px] font-semibold uppercase text-ink-muted">
-              Strategy A
+            <div className="flex items-baseline justify-between">
+              <span className="font-mono text-[11px] font-semibold uppercase text-ink-muted">A · Disable</span>
+              <span className="font-mono text-[20px] font-bold tabular-nums text-active-text">
+                {active.coverage_pct.a}%
+              </span>
             </div>
-            <div className="mt-1 text-[15px] font-semibold text-ink">
-              Disable central account only
+            <div className="mt-2 h-[6px] w-full bg-[#e3e3de]">
+              <div className="h-full bg-active-stroke transition-all duration-300" style={{ width: `${active.coverage_pct.a}%` }} />
             </div>
-            <p className="mt-1 text-[12.5px] text-active-text">{active.summary_a}</p>
+            <p className="mt-2 text-[12px] text-ink-secondary">{active.summary_a}</p>
           </div>
           <div className="rounded-[4px] border border-border bg-card p-4">
-            <div className="font-mono text-[11px] font-semibold uppercase text-ink-muted">
-              Strategy B
+            <div className="flex items-baseline justify-between">
+              <span className="font-mono text-[11px] font-semibold uppercase text-ink-muted">B · + Logout</span>
+              <span className="font-mono text-[20px] font-bold tabular-nums text-partial-text">
+                {active.coverage_pct.b}%
+              </span>
             </div>
-            <div className="mt-1 text-[15px] font-semibold text-ink">
-              Disable + request app logout
+            <div className="mt-2 h-[6px] w-full bg-[#e3e3de]">
+              <div className="h-full bg-partial-stroke transition-all duration-300" style={{ width: `${active.coverage_pct.b}%` }} />
             </div>
-            <p className="mt-1 text-[12.5px] text-partial-text">{active.summary_b}</p>
+            <p className="mt-2 text-[12px] text-ink-secondary">{active.summary_b}</p>
           </div>
           <div className="rounded-[4px] border border-blocked-stroke bg-card p-4">
-            <div className="font-mono text-[11px] font-semibold uppercase text-blocked-text">
-              Strategy C · AegisMesh
+            <div className="flex items-baseline justify-between">
+              <span className="font-mono text-[11px] font-semibold uppercase text-blocked-text">C · AegisMesh</span>
+              <span className="font-mono text-[20px] font-bold tabular-nums text-blocked-text">
+                {active.coverage_pct.c}%
+              </span>
             </div>
-            <div className="mt-1 text-[15px] font-semibold text-ink">
-              Verify + targeted follow-up
+            <div className="mt-2 h-[6px] w-full bg-[#e3e3de]">
+              <div className="h-full bg-blocked-stroke transition-all duration-300" style={{ width: `${active.coverage_pct.c}%` }} />
             </div>
-            <p className="mt-1 text-[12.5px] text-blocked-text">{active.summary_c}</p>
+            <p className="mt-2 text-[12px] text-blocked-text">{active.summary_c}</p>
           </div>
         </div>
 

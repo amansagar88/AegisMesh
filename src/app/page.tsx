@@ -1,23 +1,31 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import {
+  ArrowRight,
+  Database,
+  KeyRound,
+  Mail,
+  ShieldAlert,
+  Users,
+} from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { StatusTag } from '@/components/shared/StatusBadge';
-import rulesData from '@/data/rules.json';
-import demoScript from '@/data/demo-script.json';
-import archData from '@/data/architecture.json';
-import type { RuleDef } from '@/lib/types';
 
-const rules = rulesData as RuleDef[];
+const VISUAL_STEPS = [
+  { beat: 1, num: '1', label: 'Alert', metric: '120 MB', tone: 'bad' as const },
+  { beat: 2, num: '2', label: 'Gap', metric: '200 Open', tone: 'warn' as const },
+  { beat: 3, num: '3', label: 'Plan', metric: '6 Fixes', tone: 'cobalt' as const },
+  { beat: 4, num: '4', label: 'Safe', metric: '3/3 401', tone: 'ok' as const },
+  { beat: 5, num: '5', label: '503', metric: 'Reopen', tone: 'unk' as const },
+];
+
+const STEP_BAR: Record<string, string> = {
+  bad: 'bg-active-stroke',
+  warn: 'bg-partial-stroke',
+  cobalt: 'bg-cobalt',
+  ok: 'bg-blocked-stroke',
+  unk: 'bg-unverified-stroke',
+};
 
 export default function HomePage() {
   return (
@@ -26,43 +34,40 @@ export default function HomePage() {
         <div className="flex min-w-0 items-center gap-2 text-[12.5px] text-ink-muted">
           <span className="shrink-0 font-medium text-ink">AegisMesh</span>
           <span className="hidden text-zinc-300 sm:inline">/</span>
-          <span className="hidden truncate sm:inline">Dunesday 2026 · Track 1 · Round 1 Prototype</span>
+          <span className="hidden truncate sm:inline">Round 1 Prototype</span>
         </div>
       }
       topBarRight={
         <Link
-          href="/simulator"
+          href="/simulator?scenario=s6&tour=1"
           className={cn(
             buttonVariants({ size: 'sm' }),
             'h-8 gap-1.5 rounded-[4px] bg-[#111110] px-3 text-[12px] font-medium text-white hover:bg-[#2a2a28]'
           )}
         >
-          Launch Simulator <ArrowRight className="h-3.5 w-3.5" />
+          Start Guide <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       }
     >
-      <div className="mx-auto flex w-full max-w-[1060px] flex-col gap-10 px-4 py-7 sm:gap-12 sm:px-5 sm:py-10 lg:px-8 lg:py-12">
-        {/* Hero */}
-        <section className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.25fr_1fr]">
+      <div className="mx-auto flex w-full max-w-[1060px] flex-col gap-10 px-4 py-8 sm:px-5 sm:py-10 lg:px-8">
+        {/* Hero — big visual schematic, minimal words */}
+        <section className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_1.15fr]">
           <div>
-            <h1 className="text-balance text-[34px] font-bold leading-[1.08] tracking-[-0.035em] text-ink sm:text-[42px]">
-              The account is disabled. Can it still open exam records?
+            <h1 className="text-balance text-[32px] font-bold leading-[1.06] tracking-[-0.035em] text-ink sm:text-[42px]">
+              Disabled account. Open exam records.
             </h1>
-            <p className="mt-4 max-w-[58ch] text-[15px] leading-[1.6] text-ink-secondary">
-              A lecturer&apos;s account starts exporting exam records from a new device. IT
-              disables it, but one app still allows the old session. AegisMesh detects the
-              incident, maps who depends on the service, recommends the smallest effective
-              fix, and checks what actually happened while 50 students keep submitting.
+            <p className="mt-3 max-w-[38ch] text-[15px] leading-[1.45] text-ink-secondary">
+              Interactive step-by-step guide to closing residual sessions while 50/50 students stay online.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
-                href="/simulator?scenario=s6"
+                href="/simulator?scenario=s6&tour=1"
                 className={cn(
                   buttonVariants(),
                   'h-10 gap-2 rounded-[4px] bg-[#111110] px-5 text-[13px] font-medium text-white hover:bg-[#2a2a28]'
                 )}
               >
-                Watch Threat → IT Response <ArrowRight className="h-4 w-4" />
+                Start Guided Tour <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/scenarios"
@@ -71,236 +76,194 @@ export default function HomePage() {
                   'h-10 rounded-[4px] bg-card px-4 text-[13px] font-medium'
                 )}
               >
-                Explore 10 Scenarios
+                10 Scenarios
               </Link>
             </div>
           </div>
 
-          {/* Crisp Mini Topology Card */}
-          <div className="rounded-[4px] border border-border bg-card p-5">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div>
-                <div className="text-[13px] font-semibold text-ink">
-                  Campus Login · F17 Disabled
-                </div>
-                <div className="text-[12px] text-ink-muted">
-                  Illustrative scenario · 50 students submitting
-                </div>
-              </div>
-              <span className="font-mono text-[11px] text-ink-muted">T+25s</span>
-            </div>
-            <div className="mt-3 flex flex-col divide-y divide-zinc-100">
-              <div className="flex items-center justify-between gap-3 py-3">
-                <div>
-                  <div className="text-[13px] font-medium text-ink">Email</div>
-                  <div className="text-[12px] text-ink-secondary">
-                    Live central validation
-                  </div>
-                </div>
-                <StatusTag tone="ok" icon>
-                  401 Blocked
-                </StatusTag>
-              </div>
-              <div className="flex items-center justify-between gap-3 py-3">
-                <div>
-                  <div className="text-[13px] font-medium text-ink">Exam portal</div>
-                  <div className="text-[12px] text-ink-secondary">
-                    Local JWT · S8 &amp; S9 open
-                  </div>
-                </div>
-                <StatusTag tone="bad" icon>
-                  200 Active
-                </StatusTag>
-              </div>
-              <div className="flex items-center justify-between gap-3 py-3">
-                <div>
-                  <div className="text-[13px] font-medium text-ink">File storage</div>
-                  <div className="text-[12px] text-ink-secondary">
-                    Separate store · no fresh reply
-                  </div>
-                </div>
-                <StatusTag tone="unk" icon>
-                  503 Unverified
-                </StatusTag>
-              </div>
-            </div>
-            <div className="mt-2 border-t border-border pt-3 text-[12px] leading-[1.45] text-ink-secondary">
-              The goal is not to stop every app. It is to stop prohibited access and preserve
-              legitimate exam submissions.
-            </div>
+          {/* Crisp Inline Hero Access-Flow Schematic SVG */}
+          <div className="overflow-hidden rounded-[4px] border border-border bg-white p-3 sm:p-4">
+            <svg
+              viewBox="0 0 460 228"
+              className="h-auto w-full"
+              role="img"
+              aria-label="F17 disabled leads to Email 401 blocked, Exam Portal 200 active, File Storage 503 unverified, while 50 students keep submitting 50/50"
+            >
+              <defs>
+                <marker id="h-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#0e7a51" />
+                </marker>
+                <marker id="h-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#c4281d" />
+                </marker>
+                <marker id="h-unk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#636b78" />
+                </marker>
+              </defs>
+
+              {/* Edges */}
+              <path d="M 118 68 C 165 68, 175 34, 212 34" fill="none" stroke="#0e7a51" strokeWidth="1.6" markerEnd="url(#h-ok)" />
+              <path d="M 118 82 L 212 82" fill="none" stroke="#c4281d" strokeWidth="2.2" strokeDasharray="6 4" className="edge-leak-flow" markerEnd="url(#h-bad)" />
+              <path d="M 118 96 C 165 96, 175 130, 212 130" fill="none" stroke="#636b78" strokeWidth="1.6" strokeDasharray="5 4" markerEnd="url(#h-unk)" />
+              <path d="M 358 82 L 388 82" fill="none" stroke="#c4281d" strokeWidth="2" markerEnd="url(#h-bad)" />
+
+              {/* Isolated Student Path */}
+              <line x1="12" y1="168" x2="448" y2="168" stroke="#e3e3de" strokeWidth="1" />
+              <path d="M 148 198 L 320 198" fill="none" stroke="#0e7a51" strokeWidth="1.8" markerEnd="url(#h-ok)" />
+
+              {/* Actor Node */}
+              <rect x="12" y="56" width="106" height="52" rx="4" fill="#ffffff" stroke="#c4281d" strokeWidth="1.3" />
+              <text x="24" y="79" fontSize="12" fontWeight="600" fill="#111110" fontFamily="var(--font-ibm-plex-sans)">Faculty F17</text>
+              <text x="24" y="96" fontSize="10.5" fontWeight="600" fill="#a31c13" fontFamily="var(--font-ibm-plex-mono)">DISABLED</text>
+
+              {/* Email */}
+              <rect x="214" y="14" width="144" height="40" rx="4" fill="#ffffff" stroke="#b9c9c2" strokeWidth="1.2" />
+              <text x="226" y="38" fontSize="12" fontWeight="600" fill="#111110" fontFamily="var(--font-ibm-plex-sans)">Email</text>
+              <text x="346" y="38" fontSize="11" fontWeight="600" fill="#0a5c3d" textAnchor="end" fontFamily="var(--font-ibm-plex-mono)">401</text>
+
+              {/* Exam Portal */}
+              <rect x="214" y="62" width="144" height="40" rx="4" fill="#faf4f3" stroke="#c4281d" strokeWidth="1.5" />
+              <text x="226" y="86" fontSize="12" fontWeight="600" fill="#111110" fontFamily="var(--font-ibm-plex-sans)">Exam Portal</text>
+              <text x="346" y="86" fontSize="11" fontWeight="600" fill="#a31c13" textAnchor="end" fontFamily="var(--font-ibm-plex-mono)">200</text>
+
+              {/* Gap badge */}
+              <rect x="390" y="68" width="58" height="28" rx="3" fill="#c4281d" />
+              <text x="419" y="86" fontSize="10.5" fontWeight="600" fill="#ffffff" textAnchor="middle" fontFamily="var(--font-ibm-plex-mono)">GAP</text>
+
+              {/* File Storage */}
+              <rect x="214" y="110" width="144" height="40" rx="4" fill="#f8f8f6" stroke="#636b78" strokeWidth="1.2" strokeDasharray="4 3" />
+              <text x="226" y="134" fontSize="12" fontWeight="600" fill="#111110" fontFamily="var(--font-ibm-plex-sans)">Storage</text>
+              <text x="346" y="134" fontSize="11" fontWeight="600" fill="#3d434f" textAnchor="end" fontFamily="var(--font-ibm-plex-mono)">503</text>
+
+              {/* Students Isolated */}
+              <rect x="12" y="180" width="136" height="36" rx="4" fill="#ffffff" stroke="#b9c9c2" strokeWidth="1.2" />
+              <text x="24" y="202" fontSize="12" fontWeight="600" fill="#111110" fontFamily="var(--font-ibm-plex-sans)">50 Students</text>
+              <text x="136" y="202" fontSize="11" fontWeight="600" fill="#0a5c3d" textAnchor="end" fontFamily="var(--font-ibm-plex-mono)">50/50</text>
+
+              <rect x="322" y="180" width="126" height="36" rx="4" fill="#f3f8f6" stroke="#0e7a51" strokeWidth="1.2" />
+              <text x="385" y="202" fontSize="11.5" fontWeight="600" fill="#0a5c3d" textAnchor="middle" fontFamily="var(--font-ibm-plex-mono)">SUBMIT SAFE</text>
+            </svg>
           </div>
         </section>
 
-        {/* Three Apps — Hairline Editorial Strip (No Card Grid!) */}
-        <section className="border-y border-border py-8">
-          <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
-            Three campus apps, three real authentication behaviors
-          </h2>
-          <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-border">
-            <div className="md:pr-6">
-              <div className="text-[14px] font-semibold text-ink">
-                Email · Live validation
-              </div>
-              <p className="mt-1.5 text-[13px] leading-[1.55] text-ink-secondary">
-                Checks central account or session status on every protected request (RFC 7662).
-                If F17 is disabled, the existing credential is rejected immediately. If the
-                status service fails, it fails closed and reports uncertainty.
-              </p>
-            </div>
-            <div className="md:px-6">
-              <div className="text-[14px] font-semibold text-ink">
-                Exam portal · Local JWT
-              </div>
-              <p className="mt-1.5 text-[13px] leading-[1.55] text-ink-secondary">
-                Validates signature, issuer, audience, and 15-minute expiry locally, so central
-                disablement alone does not stop it. The fix checks an app-side{' '}
-                <span className="font-mono text-[12px]">sid</span> revoked-session list on
-                every request.
-              </p>
-            </div>
-            <div className="md:pl-6">
-              <div className="text-[14px] font-semibold text-ink">
-                File storage · Independent store
-              </div>
-              <p className="mt-1.5 text-[13px] leading-[1.55] text-ink-secondary">
-                Keeps a separate session store with a test-only failure switch returning{' '}
-                <span className="font-mono text-[12px]">503</span> or timeout. An outage does
-                not prove the session ended — the incident remains open.
-              </p>
-            </div>
-          </div>
-          <p className="mt-5 text-[12.5px] text-ink-muted">
-            Context: During the May 2026 Canvas outage, Rutgers warned that exams and
-            submissions might be interrupted. That illustrates the cost of downtime; our
-            fictional account incident has a different technical cause.
-          </p>
-        </section>
-
-        {/* Explainable Detection Rules */}
+        {/* Visual 5-Step Guided Timeline */}
         <section>
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
-              Explainable detection rules (R1–R4)
-            </h2>
-            <span className="text-[12px] text-ink-secondary">
-              High-risk incident = R1 or correlated R2 + R3 + R4
-            </span>
-          </div>
-          <div className="mt-4 overflow-hidden rounded-[4px] border border-border bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-zinc-50 hover:bg-zinc-50">
-                  <TableHead className="w-[56px] text-[11px]">Rule</TableHead>
-                  <TableHead className="w-[145px] text-[11px]">Name</TableHead>
-                  <TableHead className="text-[11px]">Implementation</TableHead>
-                  <TableHead className="w-[155px] text-[11px]">Lecturer</TableHead>
-                  <TableHead className="w-[175px] text-[11px]">Officer</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rules.map((r) => (
-                  <TableRow key={r.id} className="text-[12.5px]">
-                    <TableCell className="font-mono font-semibold text-cobalt">{r.id}</TableCell>
-                    <TableCell className="font-medium text-ink">{r.name}</TableCell>
-                    <TableCell className="text-ink-secondary">{r.description}</TableCell>
-                    <TableCell className="font-mono text-[11.5px] text-ink-secondary">
-                      {r.lecturer_threshold}
-                    </TableCell>
-                    <TableCell className="font-mono text-[11.5px] text-ink-muted">
-                      {r.officer_threshold}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          <p className="mt-2.5 text-[12px] text-ink-muted">
-            Thresholds are experimental, not universal. Do not add overlapping anomalies as
-            independent probabilities. Human approval is always required for containment.
-          </p>
-        </section>
-
-        {/* 5-Beat 90-Second Demo Strip */}
-        <section>
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
-              The 90-second demo
+          <div className="mb-3 flex items-baseline justify-between gap-2">
+            <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-ink">
+              5-step guided flow
             </h2>
             <Link
-              href="/simulator?scenario=s6&beat=1"
-              className="text-[12.5px] font-medium text-cobalt hover:underline"
+              href="/simulator?scenario=s6&tour=1"
+              className="font-mono text-[11px] font-semibold text-cobalt hover:underline"
             >
-              Start interactive walkthrough →
+              Launch interactive →
             </Link>
           </div>
-          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
-            {demoScript.map((beat) => (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+            {VISUAL_STEPS.map((s) => (
               <Link
-                key={beat.number}
-                href={`/simulator?scenario=s6&beat=${beat.number}`}
-                className="flex flex-col gap-1.5 rounded-[4px] border border-border bg-card p-3.5 transition-colors hover:border-cobalt"
+                key={s.beat}
+                href={`/simulator?scenario=s6&beat=${s.beat}&tour=1`}
+                className="group overflow-hidden rounded-[4px] border border-border bg-white transition-colors hover:border-cobalt"
               >
-                <span className="font-mono text-[11px] font-semibold text-cobalt tabular-nums">
-                  {beat.window}
-                </span>
-                <span className="text-[13px] font-semibold leading-[1.3] text-ink">
-                  {beat.title}
-                </span>
-                <span className="text-[12px] leading-[1.4] text-ink-secondary">
-                  {beat.summary}
-                </span>
+                <div className={cn('h-[3px] w-full', STEP_BAR[s.tone])} />
+                <div className="flex items-baseline justify-between gap-2 px-3 py-2.5">
+                  <span className="text-[13px] font-semibold text-ink">
+                    {s.num}. {s.label}
+                  </span>
+                  <span className="font-mono text-[11px] text-ink-muted tabular-nums">
+                    {s.metric}
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* Round 1 vs Final Round + Judging Weights */}
-        <section className="grid grid-cols-1 gap-8 border-t border-border pt-8 lg:grid-cols-2">
-          <div>
-            <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-ink">
-              Round 1 simulation → Final round build
-            </h2>
-            <dl className="mt-4 divide-y divide-border text-[13px]">
-              <div className="py-3">
-                <dt className="font-semibold text-ink">Now · Round 1 Prototype</dt>
-                <dd className="mt-1 text-ink-secondary">
-                  Static Next.js website and interactive cockpit driven by typed JSON fixtures
-                  matching pages 6 and 13, verifying all 10 scenarios and failure states.
-                </dd>
-              </div>
-              <div className="py-3">
-                <dt className="font-semibold text-ink">Next · Final Round Submission</dt>
-                <dd className="mt-1 text-ink-secondary">
-                  Three real FastAPI test apps with SQLite persistence, NetworkX directed
-                  access graph, independent in-memory probe client, and async 50-student test
-                  harness.
-                </dd>
-              </div>
-            </dl>
+        {/* Visual R1–R4 Detection Formula + Threshold Bars */}
+        <section className="rounded-[4px] border border-border bg-white p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+            <span className="flex items-center gap-1.5 text-[14px] font-semibold text-ink">
+              <ShieldAlert className="h-4 w-4 text-active-stroke" strokeWidth={1.8} />
+              Detection formula
+            </span>
+            <span className="font-mono text-[11px] text-ink-muted">
+              5-min window · human approval required
+            </span>
           </div>
-          <div>
-            <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-ink">
-              Track 1 judging criteria
-            </h2>
-            <div className="mt-4 flex flex-col gap-2.5">
-              {archData.judging_weights.map((w) => (
-                <div key={w.label} className="flex items-start gap-3 text-[12.5px]">
-                  <span className="w-[40px] shrink-0 font-mono text-[12px] font-semibold tabular-nums text-ink">
-                    {w.pct}%
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <span className="font-semibold text-ink">{w.label}</span>
-                    <span className="text-ink-secondary"> — {w.detail}</span>
-                  </div>
-                </div>
-              ))}
+
+          <div className="mt-4 flex flex-wrap items-center gap-2 font-mono text-[12px]">
+            <span className="rounded-[2px] border border-active-border bg-active-bg px-2.5 py-1 font-semibold text-active-text">
+              R1 Policy
+            </span>
+            <span className="text-ink-muted">OR</span>
+            <span className="rounded-[2px] border border-cobalt-border bg-cobalt-soft px-2.5 py-1 font-semibold text-cobalt">
+              R2 Unseen Device
+            </span>
+            <span className="text-ink-muted">+</span>
+            <span className="rounded-[2px] border border-cobalt-border bg-cobalt-soft px-2.5 py-1 font-semibold text-cobalt">
+              R3 Classes
+            </span>
+            <span className="text-ink-muted">+</span>
+            <span className="rounded-[2px] border border-cobalt-border bg-cobalt-soft px-2.5 py-1 font-semibold text-cobalt">
+              R4 Volume
+            </span>
+            <ArrowRight className="mx-1 h-3.5 w-3.5 text-ink-muted" />
+            <span className="rounded-[2px] bg-[#111110] px-2.5 py-1 font-semibold text-white">
+              HIGH RISK
+            </span>
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-2">
+            <div>
+              <div className="mb-1 flex items-center justify-between font-mono text-[11.5px]">
+                <span className="text-ink-secondary">R3 · Distinct classes (F17 vs baseline)</span>
+                <span className="font-semibold text-active-text tabular-nums">4 / 3</span>
+              </div>
+              <div className="relative h-[6px] w-full bg-[#e3e3de]">
+                <div className="h-full w-full bg-active-stroke" />
+                <div className="absolute top-[-2px] left-[75%] h-[10px] w-[2px] bg-[#111110]" title="Lecturer limit: 3" />
+              </div>
+            </div>
+            <div>
+              <div className="mb-1 flex items-center justify-between font-mono text-[11.5px]">
+                <span className="text-ink-secondary">R4 · Export volume (F17 vs baseline)</span>
+                <span className="font-semibold text-active-text tabular-nums">120 / 100 MB</span>
+              </div>
+              <div className="relative h-[6px] w-full bg-[#e3e3de]">
+                <div className="h-full w-full bg-active-stroke" />
+                <div className="absolute top-[-2px] left-[83%] h-[10px] w-[2px] bg-[#111110]" title="Lecturer limit: 100 MB" />
+              </div>
             </div>
           </div>
         </section>
 
-        <footer className="border-t border-border pt-6 text-[12px] text-ink-muted">
-          AegisMesh · Dunesday 2026 / Project Doomsday / Track 1 · Team Brief V2 (31 Dec 2026)
-          · Simulated data only; no real campus credentials or records.
+        {/* Compact Icon Legend Strip */}
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="flex items-center gap-2 rounded-[4px] border border-border bg-white px-3 py-2 text-[12px]">
+            <Mail className="h-3.5 w-3.5 shrink-0 text-blocked-stroke" />
+            <span className="font-medium text-ink">Email</span>
+            <span className="ml-auto font-mono text-[11px] text-blocked-text">401</span>
+          </div>
+          <div className="flex items-center gap-2 rounded-[4px] border border-border bg-white px-3 py-2 text-[12px]">
+            <KeyRound className="h-3.5 w-3.5 shrink-0 text-active-stroke" />
+            <span className="font-medium text-ink">Exam</span>
+            <span className="ml-auto font-mono text-[11px] text-active-text">JWT</span>
+          </div>
+          <div className="flex items-center gap-2 rounded-[4px] border border-border bg-white px-3 py-2 text-[12px]">
+            <Database className="h-3.5 w-3.5 shrink-0 text-unverified-stroke" />
+            <span className="font-medium text-ink">Storage</span>
+            <span className="ml-auto font-mono text-[11px] text-unverified-text">503</span>
+          </div>
+          <div className="flex items-center gap-2 rounded-[4px] border border-border bg-white px-3 py-2 text-[12px]">
+            <Users className="h-3.5 w-3.5 shrink-0 text-blocked-stroke" />
+            <span className="font-medium text-ink">Students</span>
+            <span className="ml-auto font-mono text-[11px] text-blocked-text">50/50</span>
+          </div>
+        </section>
+
+        <footer className="border-t border-border pt-4 font-mono text-[11px] text-ink-muted">
+          AegisMesh · Dunesday 2026 · Track 1 · Simulated data only
         </footer>
       </div>
     </AppShell>
